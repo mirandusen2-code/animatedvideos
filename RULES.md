@@ -100,3 +100,9 @@ video is in brackets. Check them off in the video's `UPLOAD.md` QA section.
 - Emissive "energy" shots (hotspots, glowing rays) can bloom to white as the intensity ramps; check the last frames of the ramp at full size, not only the contact sheet.
 - Dark translucent props (water beads) on a dark turntable need a saturated colour and a rim light to read at phone size.
 - Full renders run in 2-hour chunks and can survive a container restart: keep frames in the scratchpad, verify every PNG with PIL before resuming.
+
+## Added after the Mentos-geyser video
+- Subtitles keep brand names capitalized (Mentos, Diet Coke): map them in write_srt, do not lowercase every all-caps word.
+- A thumbnail needs action and contrast: a quiet texture shot (plain craters) loses to the same set with something happening (bubbles bursting).
+- Renders of ~1000 frames at 1080×1920 take 6–8 h here (15–50 s/frame); plan for several 2 h resumes and check the last PNG after every stop.
+- Captions sit over the lower third: keep the key object of a lab shot (e.g. the candies at the bottom of the bottle) above that band.

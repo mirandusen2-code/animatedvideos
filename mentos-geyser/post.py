@@ -941,7 +941,7 @@ def write_srt(path):
         n = len([w for w in cap.split() if w != "|"])
         a, b = wt[k][0], wt[k + n - 1][1]                 # measured start of first word, end of last word
         k += n
-        proper = {}
+        proper = {"MENTOS": "Mentos", "DIET": "Diet", "COKE": "Coke"}
 
         def norm(w):
             m = re.match(r"^(\W*)(.*?)(\W*)$", w)
