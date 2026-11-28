@@ -286,7 +286,7 @@ SEA_PT = DO + np.array([17.0, -8.0, -3.5])
 FLOOR_PT = DO + np.array([20.0, -8.0, -8.6])
 HERO_DROP = RO + np.array([0.0, 1.0, 5.9])
 JUG_PT = JO + np.array([-5.5, 0.0, 13.2])
-CUP_PT = JO + np.array([4.2, -1.0, 2.9])
+CUP_PT = JO + np.array([3.8, -3.5, 2.9])
 
 
 def years(t):

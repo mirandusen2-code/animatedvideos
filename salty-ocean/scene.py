@@ -358,6 +358,24 @@ def no_shadow(o):
     return o
 
 
+class BubbleSet(Dyn):
+    """Many spheres with their own centre and radius (radius 0 = hidden)."""
+    def __init__(self, name, n, mat, sets, sub=1):
+        self.bv, bf = ico_vf(sub)
+        self.nb = n
+        super().__init__(name, np.zeros((n * len(self.bv), 3)),
+                         [[k * len(self.bv) + a for a in tri] for k in range(n) for tri in bf], mat, sets=sets)
+
+    def pose(self, pos, rad):
+        pos = np.asarray(pos, float)
+        rad = np.asarray(rad, float)
+        if not (rad > 1e-4).any():
+            self.o.hide_render = True
+            return
+        self.o.hide_render = False
+        self.set(self.bv[None] * rad[:, None, None] + pos[:, None, :])
+
+
 
 # ================================================================= world (sky gradient for the city, flat elsewhere)
 world = bpy.data.worlds.new("World")
@@ -383,7 +401,7 @@ wnt.links.new(_wmix.outputs[2], _wbg.inputs["Color"])
 WSKY = _wmix.inputs[0]
 WCOL = _wmix.inputs[6]
 WSTR = _wbg.inputs["Strength"]
-WORLD = {"city": ((0.5, 0.6, 0.8), 1.0, 1.0), "dio": ((0.012, 0.022, 0.040), 1.0, 0.0),
+WORLD = {"city": ((0.5, 0.6, 0.8), 0.5, 1.0), "dio": ((0.012, 0.022, 0.040), 1.0, 0.0),
          "rock": ((0.030, 0.042, 0.055), 1.0, 0.0), "jug": ((0.30, 0.24, 0.19), 0.6, 0.0)}
 
 CO = np.array(T.CITY_O, float)
@@ -403,22 +421,32 @@ def voronoi_bump(nt, p, scale, strength, dist=0.02):
     nt.links.new(bp.outputs["Normal"], p.inputs["Normal"])
 
 
-def salt_mat(name, scale=0.6, strength=0.35):
+def salt_mat(name, scale=0.6, strength=0.35, ripple=0.0):
     """Bright, slightly sparkly salt: crystal facets as a fine voronoi bump, a clear coat for glints."""
     m, nt, out = new_mat(name)
     p = node(nt, "ShaderNodeBsdfPrincipled", Roughness=0.42)
-    p.inputs["Base Color"].default_value = (0.93, 0.93, 0.92, 1)
+    p.inputs["Base Color"].default_value = (0.84, 0.85, 0.86, 1)
     p.inputs["Coat Weight"].default_value = 0.35
     p.inputs["Coat Roughness"].default_value = 0.08
     p.inputs["Subsurface Weight"].default_value = 0.15
     p.inputs["Subsurface Radius"].default_value = (0.6, 0.6, 0.7)
     voronoi_bump(nt, p, scale, strength)
+    if ripple:                                   # wind ripples across the salt
+        tc = node(nt, "ShaderNodeTexCoord")
+        wv = nt.nodes.new("ShaderNodeTexWave")
+        wv.inputs["Scale"].default_value = ripple
+        wv.inputs["Distortion"].default_value = 6.0
+        wv.inputs["Detail"].default_value = 3.0
+        nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+        bp2 = node(nt, "ShaderNodeBump", Strength=0.9, Distance=2.0)
+        nt.links.new(wv.outputs["Fac"], bp2.inputs["Height"])
+        nt.links.new(p.inputs["Normal"].links[0].from_node.outputs["Normal"], bp2.inputs["Normal"])
+        nt.links.new(bp2.outputs["Normal"], p.inputs["Normal"])
     nt.links.new(p.outputs[0], out.inputs[0])
     return m
 
 
-salt_m = salt_mat("Salt", 0.08, 0.5)               # city salt (1 unit = 1 ft): a coarse, dune-like sparkle
-stream_m = salt_mat("SaltStream", 0.25, 0.5)
+salt_m = salt_mat("Salt", 0.08, 0.5, ripple=0.012)              # city salt (1 unit = 1 ft): a coarse, dune-like sparkle
 crystal_m, _cp = principled("Crystal", (0.96, 0.97, 1.0), rough=0.12, coat=0.6)
 _cp.inputs["Transmission Weight"].default_value = 0.45
 _cp.inputs["IOR"].default_value = 1.54
@@ -485,66 +513,43 @@ box("HeroTop", tuple(CO + (-28, -28, HERO_H + 4)), tuple(CO + (28, 28, HERO_H + 
 box("HeroMast", tuple(CO + (-1.5, -1.5, HERO_H + 22)), tuple(CO + (1.5, 1.5, HERO_H + 95)), red_m, "city")
 _bv, _bf = ico_vf(2)
 puts(obj_from("HeroBeacon", _bv * 3.2 + CO + (0, 0, HERO_H + 97), _bf, beacon_m), "city")
-BUILDINGS = []                                     # (x0, y0, x1, y1, h) for the salt mounds to avoid
+BUILDINGS = []                                     # (x, y, h)
 for gx in range(-14, 15):
     for gy in range(-6, 26):
         x, y = gx * 170.0, gy * 170.0
         if abs(x) < 200 and abs(y) < 200:
             continue
-        if _gc.random() < 0.18:
+        if _gc.random() < 0.15:
             continue
         w, d = _gc.uniform(60, 120), _gc.uniform(60, 120)
-        far = math.hypot(x, y)
-        h = _gc.uniform(40, 120) + _gc.uniform(0, 300) * math.exp(-far / 1400)
+        far = math.hypot(x, y - 300)
+        h = min(470.0, _gc.uniform(110, 230) + _gc.uniform(0, 300) * math.exp(-far / 1200))
         x += _gc.uniform(-20, 20)
         y += _gc.uniform(-20, 20)
+        if math.hypot(x + 300, y + 560) < 160:              # keep the hook camera's spot clear
+            continue
         mat = FACADES[_gc.integers(len(FACADES))]
         box(f"B{gx}_{gy}", tuple(CO + (x - w / 2, y - d / 2, 0)), tuple(CO + (x + w / 2, y + d / 2, h)), mat, "city")
         box(f"R{gx}_{gy}", tuple(CO + (x - w / 2 + 3, y - d / 2 + 3, h)), tuple(CO + (x + w / 2 - 3, y + d / 2 - 3, h + 3)),
             roof_m, "city")
         BUILDINGS.append((x, y, h))
 
-# the salt surface: a big grid that rises with the level, with dunes and heaps where the streams land
-NSG = 230
-_sx = np.concatenate([np.linspace(-6000, -700, 40), np.linspace(-690, 690, 150)[1:-1], np.linspace(700, 6000, 42)])
-_SX, _SY = np.meshgrid(_sx, _sx + 1500)
+# the salt surface: a big grid that rises with the level, with dunes
+_sx = np.concatenate([np.linspace(-6000, -900, 40), np.linspace(-890, 890, 190)[1:-1], np.linspace(900, 6000, 42)])
+_SX, _SY = np.meshgrid(_sx, _sx + 1200)
 _SF = [[i * len(_sx) + j, i * len(_sx) + j + 1, (i + 1) * len(_sx) + j + 1, (i + 1) * len(_sx) + j]
        for i in range(len(_sx) - 1) for j in range(len(_sx) - 1)]
-_DUNE = (7.0 * np.sin(_SX * 0.011 + 0.7) * np.cos(_SY * 0.009) + 4.0 * np.sin(_SX * 0.031 + _SY * 0.023)
-         + 1.6 * np.sin(_SX * 0.09 - _SY * 0.07))
+_DUNE = (9.0 * np.sin(_SX * 0.011 + 0.7) * np.cos(_SY * 0.009) + 5.0 * np.sin(_SX * 0.031 + _SY * 0.023)
+         + 2.2 * np.sin(_SX * 0.09 - _SY * 0.07) + 0.8 * np.sin(_SX * 0.31 + _SY * 0.17))
+for bx, by, bh in BUILDINGS + [(0.0, 0.0, 500.0)]:   # drifts piled up against every building
+    _DUNE += 10.0 * np.exp(-(((_SX - bx) ** 2 + (_SY - by) ** 2) / 75.0 ** 2))
 SALT = Dyn("SaltLayer", np.zeros((_SX.size, 3)), _SF, salt_m, sets=("city",))
-
-STREAMS = [np.array(p, float) for p in T.STREAM_XY]           # where the salt pours down (x, y), ft
-NST = len(STREAMS)
-STREAM_R = np.array(T.STREAM_R, float)
-ST_LINES = [Line(f"Stream{k}", 40, stream_m, ("city",), seg=14) for k in range(NST)]
 
 
 def salt_surface(level, tc):
-    z = level + _DUNE
-    for k, (sx, sy) in enumerate(STREAMS):
-        d2 = (_SX - sx) ** 2 + (_SY - sy) ** 2
-        R = STREAM_R[k] * 4.5
-        z = z + STREAM_R[k] * 1.6 * np.exp(-d2 / (R * R))                # a heap under every stream
-        rip = np.sqrt(d2) - (tc * 160.0) % 260.0                           # slumping rings around the heap
-        z = z + 1.2 * np.exp(-(rip / 18.0) ** 2) * np.exp(-d2 / (R * R * 9))
-    return z
+    return level + _DUNE + 1.5 * np.sin(_SX * 0.05 - tc * 1.2) * np.sin(_SY * 0.04 + tc * 0.8)
 
 
-def heap_top(k, level):
-    return level + STREAM_R[k] * 1.6 + 2.0
-
-
-# flying salt: crystals thrown off where the streams land (periodic, so the loop is seamless) + a hero spray at the lens
-NGR = 900
-_gg = np.random.default_rng(31)
-GR_K = _gg.integers(0, NST, NGR)
-GR_PER = _gg.uniform(1.4, 2.6, NGR)
-GR_PH = _gg.uniform(0, 1, NGR)
-_ang = _gg.uniform(0, 2 * math.pi, NGR)
-_spd = _gg.uniform(40, 130, NGR)
-GR_V = np.stack([np.cos(_ang) * _spd, np.sin(_ang) * _spd, _gg.uniform(60, 170, NGR)], -1)
-GRAINS = Burst("SaltGrains", NGR, ("city",), 32, crystal_m, size=(1.2, 3.4), shape="tet")
 CUBE_V, CUBE_F = box_vf((-1, -1, -1), (1, 1, 1))
 CUBE_TRI = [[a, b, c] for q in CUBE_F for a, b, c in ((q[0], q[1], q[2]), (q[0], q[2], q[3]))]
 
@@ -571,53 +576,54 @@ class Cubes(Dyn):
         self.set(v)
 
 
-NLENS = 60                                          # the hero crystals that fly at the camera on frame 0 / loop
+# a blizzard of salt crystals falling on the city (periodic in tc, so the loop is seamless)
+NFALL = 3000
+FALL = Cubes("SaltFall", NFALL, crystal_m, ("city",), 31)
+_gf = np.random.default_rng(32)
+FALL_XY = np.stack([_gf.uniform(-700, 500, NFALL), _gf.uniform(-700, 500, NFALL)], -1)
+FALL_H = 650.0
+FALL_V = _gf.uniform(55, 90, NFALL)                     # ft/s down
+FALL_PH = _gf.uniform(0, 1, NFALL)
+FALL_SIZE = _gf.uniform(0.6, 1.8, NFALL)
+WIND = np.array([40.0, 25.0])                           # drift, ft/s
+
+NLENS = 70                                              # the hero crystals blown past the lens on frame 0 / loop
 LENS = Cubes("LensCrystals", NLENS, crystal_m, ("city",), 33)
 _gl = np.random.default_rng(34)
 LENS_PH = _gl.uniform(0, 1, NLENS)
 LENS_PER = 1.6
 LENS_OFF = np.stack([_gl.uniform(-1, 1, NLENS), _gl.uniform(-1, 1, NLENS)], -1)
-LENS_SIZE = _gl.uniform(0.25, 0.8, NLENS)
+LENS_SIZE = _gl.uniform(0.18, 0.55, NLENS)
 
-light("Sun", "SUN", tuple(CO + (-3000, -2400, 4200)), tuple(CO), 4.6, 0.02, (1.0, 0.95, 0.86), ("city",))
-bpy.data.lights["Sun"].angle = math.radians(1.2)
-
-
-def stream_pts(k, level, tc):
-    sx, sy = STREAMS[k]
-    zt = heap_top(k, level)
-    z = np.linspace(zt - 6, zt + 2600, 40)
-    wob = STREAM_R[k] * 0.25 * np.sin(z * 0.02 + tc * 3.0 + k)
-    return np.stack([sx + wob, sy + 0.6 * wob, z], -1)
+light("Sun", "SUN", tuple(CO + (-3800, -1200, 1700)), tuple(CO), 4.4, 0.02, (1.0, 0.86, 0.68), ("city",))
+bpy.data.lights["Sun"].angle = math.radians(1.0)
 
 
 def pose_city(t):
     tc, level = T.city_state(t)
     SALT.set(np.stack([_SX, _SY, salt_surface(level, tc)], -1).reshape(-1, 3) + CO)
-    for k in range(NST):
-        pts = stream_pts(k, level, tc)
-        r = STREAM_R[k] * (1.0 + 0.1 * np.sin(pts[:, 2] * 0.05 + tc * 7 + k)) * np.linspace(1.15, 0.85, 40)
-        ST_LINES[k].set(pts + CO, r)
-    # grains thrown off the heaps: each grain relaunches every GR_PER seconds
-    a = ((tc / GR_PER + GR_PH) % 1.0) * GR_PER
-    t0 = tc - a
-    base = np.array([[STREAMS[k][0], STREAMS[k][1], heap_top(k, level)] for k in GR_K])
-    GRAINS.emit(base + CO, GR_V * (STREAM_R[GR_K] / 30.0)[:, None] ** 0.5, t0, 0.6, 140.0)
-    GRAINS.pose(tc, life=GR_PER * 0.92)
-    # hero crystals: launched from the nearest heap toward the lens, passing beside it
-    loc, _tgt, _l = T.camera(t)
+    # falling crystals: each one cycles from FALL_H above the salt down to the surface
+    u = (tc * FALL_V / FALL_H + FALL_PH) % 1.0
+    z = level + FALL_H * (1 - u)
+    xy = FALL_XY + WIND[None] * (u * FALL_H / FALL_V)[:, None]
+    sz = FALL_SIZE * np.clip(u * 10, 0, 1) * np.clip((1 - u) * 20, 0, 1)
+    FALL.pose(np.concatenate([xy, z[:, None]], 1) + CO, sz, tc)
+    # hero crystals: blown in from upwind, passing just beside the lens
+    loc, tgt, _l = T.camera(t)
     cam = np.array(loc) - CO
-    src = np.array([STREAMS[0][0], STREAMS[0][1], heap_top(0, level) + 4])
+    look = np.array(tgt) - np.array(loc)
+    look /= np.linalg.norm(look)
+    src = cam + look * 90.0 + np.array([18.0, 0.0, 6.0])
     a = ((tc / LENS_PER + LENS_PH) % 1.0)
     d = cam - src
     side = np.cross(d / np.linalg.norm(d), [0, 0, 1.0])
     side /= np.linalg.norm(side)
-    miss = side[None] * (LENS_OFF[:, :1] * 9 + np.sign(LENS_OFF[:, :1]) * 3.0) + np.array([0, 0, 1.0])[None] * (
-        LENS_OFF[:, 1:] * 6 + np.sign(LENS_OFF[:, 1:]) * 2.5)
-    pos = src[None] + (d[None] * 1.02 + miss) * a[:, None] + np.array([0, 0, 1.0])[None] * (30 * a * (1 - a))[:, None]
+    miss = side[None] * (LENS_OFF[:, :1] * 5 + np.sign(LENS_OFF[:, :1]) * 1.6) + np.array([0, 0, 1.0])[None] * (
+        LENS_OFF[:, 1:] * 4 + np.sign(LENS_OFF[:, 1:]) * 1.4)
+    pos = src[None] + (d[None] * 1.08 + miss) * a[:, None]
     near = np.linalg.norm(pos - cam[None], axis=1)
-    size = LENS_SIZE * np.clip(a * 6, 0, 1) * np.clip((1.0 - a) * 8, 0, 1) * (near > 2.0)
-    LENS.pose(pos + CO, size, tc)
+    size = LENS_SIZE * np.clip(a * 6, 0, 1) * np.clip((1.0 - a) * 8, 0, 1) * (near > 1.2)
+    LENS.pose(pos + CO, size * (T.shot_index(t) != T.S_WIDE), tc)
 
 
 # ================================================================= DIORAMA (cutaway: mountain -> river -> sea)
@@ -675,8 +681,8 @@ def land_mat(name):
     nt.links.new(ad.outputs[0], mr.inputs["Value"])
     mx = nt.nodes.new("ShaderNodeMix")
     mx.data_type = "RGBA"
-    mx.inputs[6].default_value = (0.20, 0.42, 0.14, 1)
-    mx.inputs[7].default_value = (0.46, 0.44, 0.42, 1)
+    mx.inputs[6].default_value = (0.14, 0.34, 0.09, 1)
+    mx.inputs[7].default_value = (0.30, 0.28, 0.27, 1)
     nt.links.new(mr.outputs["Result"], mx.inputs[0])
     p = node(nt, "ShaderNodeBsdfPrincipled", Roughness=0.85)
     nt.links.new(mx.outputs[2], p.inputs["Base Color"])
@@ -717,14 +723,14 @@ WAVE_LOC = []
 strata_m = strata_mat("Strata")
 land_m = land_mat("Land")
 sea_m = water_mat("Sea", wave=0.25)
-river_m = water_mat("River", col=(0.20, 0.62, 0.85), alpha=0.75, wave=0.5)
+river_m = water_mat("River", col=(0.10, 0.50, 0.95), alpha=0.92, wave=0.5)
 seafloor_m, _ = principled("Seafloor", (0.55, 0.47, 0.36), rough=0.9, bump=0.3, bump_scale=0.8)
-sediment_m, _ = principled("Sediment", (0.80, 0.76, 0.66), rough=0.85, bump=0.25, bump_scale=1.5)
+sediment_m, _ = principled("Sediment", (0.92, 0.88, 0.78), rough=0.85, bump=0.25, bump_scale=1.5)
 cloud_m, _cl = principled("Cloud", (0.95, 0.96, 0.98), rough=1.0)
 _cl.inputs["Emission Color"].default_value = (0.9, 0.93, 1.0, 1)
 _cl.inputs["Emission Strength"].default_value = 0.25
 sun_m, _ = emit_mat("SunDisc", (1.0, 0.80, 0.35), 12.0)
-vapor_m, VAPOR_A, _ = glow_mat("Vapor", (0.65, 0.85, 1.0), 2.4, alpha=0.9, edge=2.5)
+vapor_m, VAPOR_A, _ = glow_mat("Vapor", (0.45, 0.75, 1.0), 2.0, alpha=0.6, edge=2.0)
 rainstreak_m, _ = emit_mat("RainStreak", (0.55, 0.75, 1.0), 2.0)
 plinth_m, _ = principled("Plinth", (0.05, 0.07, 0.10), rough=0.6)
 
@@ -740,15 +746,23 @@ def river_path():
 RIV = river_path()
 
 
-def land_h(x, y):
-    """Mountain (peak at x=-18) sloping to the coast, with a carved river valley."""
+def land_base(x, y):
     m = 20.0 * np.exp(-((x + 18) ** 2) / 90.0 - (y - 1.0) ** 2 / 160.0) + 5.0 * np.exp(-((x + 2) ** 2) / 70.0 - (y + 4) ** 2 / 30)
     base = 1.2 + 0.25 * (XC - x) / (XC - XL)
     n = 0.6 * np.sin(x * 0.9 + y * 0.7) * np.cos(y * 0.8 - x * 0.3) + 0.3 * np.sin(x * 2.1 - y * 1.7)
-    h = base + m + n * (0.3 + m / 20.0)
+    return base + m + n * (0.3 + m / 20.0)
+
+
+_rb = land_base(RIV[:, 0], RIV[:, 1])
+RIV_BED = np.minimum.accumulate(_rb) - 0.55                # the river bed: always downhill, just below the land
+
+
+def land_h(x, y):
+    """Mountain (peak at x=-18) sloping to the coast, with a shallow river valley."""
+    h = land_base(x, y)
     d = np.min(np.hypot(x[..., None] - RIV[None, :, 0], y[..., None] - RIV[None, :, 1]), axis=-1)
-    valley = np.exp(-(d / 1.3) ** 2)
-    rz = np.interp(x, RIV[:, 0], 9.0 * np.clip((XC - RIV[:, 0]) / (XC + 16), 0, 1) ** 1.6 + 0.9)
+    valley = np.exp(-(d / 1.7) ** 2)
+    rz = np.interp(x, RIV[:, 0], RIV_BED)
     return np.where(valley > 0.02, h * (1 - valley) + np.minimum(h, rz) * valley, h)
 
 
@@ -839,8 +853,8 @@ for i in range(len(RIV)):
     d = RIV[min(i + 1, len(RIV) - 1)] - RIV[max(i - 1, 0)]
     nrm = np.array([-d[1], d[0]]) / (np.linalg.norm(d) + 1e-9)
     for w in _rw:
-        x, y = RIV[i] + nrm * w * 0.55
-        _rv0.append((x, y, float(land_h(np.array([x]), np.array([y]))[0]) + 0.12))
+        x, y = RIV[i] + nrm * w * 0.8
+        _rv0.append((x, y, float(RIV_BED[i]) + 0.42))
 _rv0 = np.array(_rv0)
 _rv0[:, 2] = np.minimum(_rv0[:, 2], np.repeat([_rv0[i * 6:(i + 1) * 6, 2].min() for i in range(len(RIV))], 6))
 _rv0[:, 2] = np.maximum(_rv0[:, 2], 0.05)
@@ -850,7 +864,7 @@ RIV_Z = _rv0.reshape(len(RIV), 6, 3)[:, :, 2].mean(1)
 
 # sun and clouds
 _sv, _sf = uv_vf(32, 16)
-SUN_O = puts(obj_from("Sun", _sv * 2.2, _sf, sun_m), "dio")
+SUN_O = puts(obj_from("Sun", _sv * 1.4, _sf, sun_m), "dio")
 no_shadow(SUN_O)
 _cg = np.random.default_rng(8)
 
@@ -872,7 +886,7 @@ CLOUD_A0 = np.array(CLOUD_A.location)
 CLOUD_B0 = np.array(CLOUD_B.location)
 
 # rain streaks from cloud A onto the mountain
-NRAIN = 160
+NRAIN = 240
 _gr = np.random.default_rng(12)
 RAIN_XY = np.stack([_gr.uniform(-21, -9, NRAIN), _gr.uniform(-3, 5, NRAIN)], -1)
 RAIN_PH = _gr.uniform(0, 1, NRAIN)
@@ -890,7 +904,7 @@ def pose_rain(t, on):
     ground = land_h(RAIN_XY[:, 0], RAIN_XY[:, 1])
     a = (t * 1.6 + RAIN_PH) % 1.0
     z = RAIN_TOP - (RAIN_TOP - ground) * a
-    sz = np.array([0.045, 0.045, 0.55]) * on
+    sz = np.array([0.016, 0.016, 0.2]) * on
     v = CUBE_V[None] * sz[None, None] + np.stack([RAIN_XY[:, 0], RAIN_XY[:, 1], z], -1)[:, None, :]
     RAIN.set(v + DO)
 
@@ -923,10 +937,10 @@ VAP_PH = _gv.uniform(0, 1, NVAP)
 VAP = BubbleSet("Vapor", NVAP, vapor_m, ("dio",), sub=2)
 no_shadow(VAP.o)
 
-light("DioKey", "AREA", tuple(DO + (-25, -45, 45)), tuple(DO + (0, 0, 0)), 90000.0, 25.0, (1.0, 0.95, 0.88), ("dio",))
-no_glossy(light("DioFill", "AREA", tuple(DO + (35, -40, 10)), tuple(DO + (5, 0, -3)), 30000.0, 30.0, (0.75, 0.85, 1.0),
+light("DioKey", "AREA", tuple(DO + (-25, -45, 45)), tuple(DO + (0, 0, 0)), 42000.0, 25.0, (1.0, 0.95, 0.88), ("dio",))
+no_glossy(light("DioFill", "AREA", tuple(DO + (35, -40, 10)), tuple(DO + (5, 0, -3)), 16000.0, 30.0, (0.75, 0.85, 1.0),
                 ("dio",)))
-light("DioRim", "AREA", tuple(DO + (10, 45, 30)), tuple(DO + (0, 0, 2)), 50000.0, 30.0, (1.0, 0.85, 0.65), ("dio",))
+light("DioRim", "AREA", tuple(DO + (10, 45, 30)), tuple(DO + (0, 0, 2)), 30000.0, 30.0, (1.0, 0.85, 0.65), ("dio",))
 
 
 def river_xyz(s):
@@ -976,7 +990,7 @@ def pose_dio(t):
         x = VAP_XY[:, 0] + (16 - VAP_XY[:, 0]) * a ** 2 * 0.6
         z = 0.2 + 27 * a
         y = VAP_XY[:, 1] * (1 - 0.5 * a)
-        r = 0.32 * st["vap"] * np.clip(a * 8, 0, 1) * np.clip((1 - a) * 4, 0, 1)
+        r = 0.22 * st["vap"] * np.clip(a * 8, 0, 1) * np.clip((1 - a) * 4, 0, 1)
         VAP.pose(np.stack([x, y, z], -1) + DO, r)
     else:
         VAP.pose(np.zeros((NVAP, 3)), np.zeros(NVAP))
@@ -989,16 +1003,16 @@ def granite_mat(name):
     m, nt, out = new_mat(name)
     tc = node(nt, "ShaderNodeTexCoord")
     vo = nt.nodes.new("ShaderNodeTexVoronoi")
-    vo.inputs["Scale"].default_value = 1.6
+    vo.inputs["Scale"].default_value = 11.0
     nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
     rp = nt.nodes.new("ShaderNodeValToRGB")
     rp.color_ramp.interpolation = "CONSTANT"
-    rp.color_ramp.elements[0].position, rp.color_ramp.elements[0].color = 0.0, (0.06, 0.06, 0.065, 1)
-    rp.color_ramp.elements[1].position, rp.color_ramp.elements[1].color = 0.2, (0.52, 0.50, 0.48, 1)
-    e = rp.color_ramp.elements.new(0.62)
-    e.color = (0.66, 0.46, 0.40, 1)
-    e = rp.color_ramp.elements.new(0.82)
-    e.color = (0.78, 0.77, 0.74, 1)
+    rp.color_ramp.elements[0].position, rp.color_ramp.elements[0].color = 0.0, (0.10, 0.10, 0.11, 1)
+    rp.color_ramp.elements[1].position, rp.color_ramp.elements[1].color = 0.12, (0.33, 0.32, 0.31, 1)
+    e = rp.color_ramp.elements.new(0.55)
+    e.color = (0.42, 0.30, 0.27, 1)
+    e = rp.color_ramp.elements.new(0.80)
+    e.color = (0.50, 0.49, 0.48, 1)
     nt.links.new(vo.outputs["Color"], rp.inputs[0])
     sep = nt.nodes.new("ShaderNodeSeparateColor")
     nt.links.new(vo.outputs["Color"], sep.inputs[0])
@@ -1014,7 +1028,7 @@ def granite_mat(name):
     p = node(nt, "ShaderNodeBsdfPrincipled", Roughness=0.7)
     nt.links.new(dark.outputs[2], p.inputs["Base Color"])
     rr = nt.nodes.new("ShaderNodeMapRange")
-    rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = 0.65, 0.12
+    rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = 0.65, 0.32
     nt.links.new(wet.outputs[0], rr.inputs["Value"])
     nt.links.new(rr.outputs["Result"], p.inputs["Roughness"])
     nz = node(nt, "ShaderNodeTexNoise", Scale=3.0, Detail=6.0)
@@ -1031,7 +1045,7 @@ drop_m, _dp = principled("RainDrop", (0.85, 0.93, 1.0), rough=0.02)
 _dp.inputs["Transmission Weight"].default_value = 1.0
 _dp.inputs["IOR"].default_value = 1.33
 _dp.inputs["Emission Color"].default_value = (0.6, 0.8, 1.0, 1)
-_dp.inputs["Emission Strength"].default_value = 0.15
+_dp.inputs["Emission Strength"].default_value = 0.6
 film_m = water_mat("WaterFilm", col=(0.35, 0.6, 0.8), alpha=0.35, wave=0.8)
 
 
@@ -1078,16 +1092,16 @@ PITS = BubbleSet("WetSpots", NDROP, film_m, ("rock",), sub=3)   # thin water dis
 
 
 def pose_rock(t):
-    ROCK_WET.default_value = T.clamp((t - T.T_RAIN0) / 2.0) * 0.85
-    fall = 90.0                                                 # units/s
+    ROCK_WET.default_value = T.clamp((t - T.T_RAIN0) / 2.0) * 0.6
+    fall = 30.0                                                 # units/s
     pos = np.zeros((NDROP, 3))
     rad = np.zeros(NDROP)
     a = t - DROP_T
-    pre = (a < 0) & (a > -0.6)
+    pre = (a < 0) & (a > -1.2)
     pos[:, :2] = DROP_XY
     pos[:, 2] = DROP_Z + 0.35 - fall * np.minimum(a, 0)
-    rad[pre] = 0.32
-    rad[0] = 0.42 if pre[0] else 0.0
+    rad[pre] = 0.38
+    rad[0] = 0.5 if pre[0] else 0.0
     DROPS.pose(pos + RO, rad)
     DROPS.set(DROPS.bv[None] * (rad[:, None, None] * np.array([1.0, 1.0, 1.35])) + (pos + RO)[:, None, :])
     sp = np.zeros((NDROP * NSPL, 3))
@@ -1096,13 +1110,13 @@ def pose_rock(t):
     on = (ak > 0) & (ak < 0.5)
     base = np.repeat(np.stack([DROP_XY[:, 0], DROP_XY[:, 1], DROP_Z + 0.1], -1), NSPL, 0)
     sp = base + _spd_dir * 9.0 * ak[:, None] - np.array([0, 0, 1.0]) * 40 * ak[:, None] ** 2
-    sr[on] = 0.11 * (1 - ak[on] / 0.5)
+    sr[on] = 0.07 * (1 - ak[on] / 0.5)
     SPLASH.pose(sp + RO, sr)
     # wet spots spread where the drops landed
     wr = np.where(a > 0, np.minimum(1.6, 0.4 + 3.0 * np.sqrt(np.maximum(a, 0))), 0.0)
     wp = np.stack([DROP_XY[:, 0], DROP_XY[:, 1], DROP_Z + 0.02], -1)
     PITS.set(PITS.bv[None] * (wr[:, None, None] * np.array([1.0, 1.0, 0.03])) + (wp + RO)[:, None, :])
-    PITS.o.hide_render = not (wr > 0).any()
+    PITS.o.hide_render = True
     # freed salt: pops out of the rock where the drop landed, then rides the trickle downhill (toward -y)
     fa = np.repeat(a, NFREE) - FREE_DEL
     fp = np.repeat(np.stack([DROP_XY[:, 0], DROP_XY[:, 1]], -1), NFREE, 0) + FREE_OFF
@@ -1110,7 +1124,8 @@ def pose_rock(t):
     x = fp[:, 0] + 0.3 * np.sin(fa * 3 + FREE_OFF[:, 0] * 9)
     y = fp[:, 1] - slide
     z = rock_h(x, y) + 0.12 + 0.25 * np.exp(-((fa - 0.12) / 0.1) ** 2)
-    sz = np.where(fa > 0, 0.11 * np.clip(fa * 6, 0, 1), 0.0)
+    sz = np.where(fa > 0, 0.13 * np.clip(fa * 6, 0, 1), 0.0)
+    sz[:NFREE] *= 1.8                                           # the hero drop's salt
     FREE.pose(np.stack([x, y, z], -1) + RO, sz, t)
 
 
@@ -1121,11 +1136,9 @@ jugplastic_m, _jp = principled("JugPlastic", (0.93, 0.95, 0.96), rough=0.18)
 _jp.inputs["Transmission Weight"].default_value = 0.92
 _jp.inputs["IOR"].default_value = 1.15
 seawater_m = water_mat("SeaWater", col=(0.10, 0.50, 0.62), alpha=0.6, wave=0.0)
-cupglass_m, _cg2 = principled("CupGlass", (0.95, 0.97, 0.98), rough=0.03)
-_cg2.inputs["Transmission Weight"].default_value = 1.0
-_cg2.inputs["IOR"].default_value = 1.2
+cupglass_m = water_mat("CupGlass", col=(0.85, 0.92, 0.95), alpha=0.18)
 cupsalt_m = salt_mat("CupSalt", 6.0, 0.4)
-mark_m, _ = emit_mat("CupMark", (1.0, 0.25, 0.15), 3.0)
+mark_m, _ = principled("CupMark", (0.8, 0.1, 0.06), rough=0.4)
 
 box("Counter", tuple(JO + (-40, -14, -2)), tuple(JO + (40, 14, 0)), wood_m, "jug")
 puts(obj_from("Backsplash", np.array([(-60, 14, -2), (60, 14, -2), (60, 14, 40), (-60, 14, 40)]) + JO, [[0, 1, 2, 3]],
@@ -1157,7 +1170,7 @@ lathe("JugCap", [(0.01, 12.2), (0.85, 12.2), (0.85, 12.9), (0.01, 12.9)], red_m,
 _hp = np.array([(2.6 + 1.6 * math.sin(a), 0.0, 8.8 + 1.6 * math.cos(a)) for a in np.linspace(-0.3, math.pi + 0.3, 20)])
 _hl = Line("JugHandle", 20, jugplastic_m, ("jug",), seg=10)
 _hl.set(_hp + JO + JUG_C + (0.2, 0, 0), 0.38)
-CUP_C = np.array([4.2, -1.0, 0.0])
+CUP_C = np.array([3.8, -3.5, 0.0])
 CUP_R, CUP_H = 1.85, 2.6                                      # a 1-cup glass measure (inner r 1.73 in)
 lathe("Cup", [(0.01, 0.0), (CUP_R - 0.1, 0.0), (CUP_R, 0.15), (CUP_R + 0.12, CUP_H), (CUP_R - 0.02, CUP_H),
               (CUP_R - 0.12, 0.25), (0.01, 0.25)], cupglass_m, centre=CUP_C)
