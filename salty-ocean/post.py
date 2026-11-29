@@ -326,7 +326,7 @@ def overlays(img, t):
         text_block(img, [["DEAD END"]], CX, 430, 132, colors={0: HOT},
                    alpha=window(t, T.T_DEAD[0] - 0.05, T.T_WATER[0] - 0.1, 0.1), scale=pop(t, T.T_DEAD[0] - 0.05))
         label_at(img, "WATER ESCAPES", VAPOR_PT, t, window(t, T.T_ESCAPES[0] - 0.05, S[i][1] + 0.3, 0.1), ICE, -40)
-        label_at(img, "SALT STAYS", SEA_PT, t, window(t, T.T_CANT[0] - 0.1, S[i][1] + 0.3, 0.1), AMBER, -40)
+        label_at(img, "SALT STAYS", SEA_PT, t, window(t, T.T_CANT[0] - 0.1, S[i][1] + 0.3, 0.1), AMBER, -250)
     if i == T.S_PILE:
         a = window(t, S[i][0] + 0.05, S[i][1] + 0.3, 0.1)
         text_block(img, [[fmt(years(t))]], CX, 420, 110, alpha=a, colors={0: AMBER})
@@ -945,7 +945,7 @@ def write_srt(path):
         def norm(w):
             m = re.match(r"^(\W*)(.*?)(\W*)$", w)
             pre, core, post_ = m.groups()
-            if core.isupper() and len(core) > 1:
+            if core.isupper() and (len(core) > 1 or core == "A"):
                 core = proper.get(core, core.lower())
             return pre + core + post_
         words = [norm(w) for w in cap.split() if w != "|"]
