@@ -220,8 +220,9 @@ def big(img, value, unit, alpha, pop=1.0, color=AMBER, size=132):
     pill(img, unit, CX, 530, 46, alpha=alpha, accent=color)
 
 
-def label_at(img, text, p, t, alpha, accent=ICE, dy=-120):
+def label_at(img, text, p, t, alpha, accent=ICE, dy=-120, dx=0):
     x, y = project(p, t)
+    x += dx
     x = min(max(x, SAFE[0] + 140), SAFE[2] - 140)
     pill(img, text, x, y + dy, 46, alpha=alpha, accent=accent)
 
@@ -311,10 +312,10 @@ def overlays(img, t):
         big(img, "1 TURN = 1 TURN", "BOTH WHEELS, ALWAYS", window(t, T.T_ALWAYS[0] - 0.05, S[i][1] + 0.3, 0.1),
             color=AMBER, size=104, pop=pop(t, T.T_ALWAYS[0] - 0.05))
     if i == T.S_CURVE:
-        label_at(img, "OUTER RAIL: LONGER", T.curve_pt(T.ARC * 0.55, -G2), t,
-                 window(t, T.T_OUTER[0] - 0.05, S[i][1] + 0.3, 0.1), AMBER, -70)
-        label_at(img, "INNER RAIL", T.curve_pt(T.ARC * 0.55, G2), t, window(t, T.T_LONGER[0] - 0.05, S[i][1] + 0.3, 0.1),
-                 ICE, -70)
+        label_at(img, "OUTER RAIL: LONGER", T.curve_pt(T.ARC * 0.45, -G2), t,
+                 window(t, T.T_OUTER[0] - 0.05, S[i][1] + 0.3, 0.1), AMBER, 95, 30)
+        label_at(img, "INNER RAIL", T.curve_pt(T.ARC * 0.7, G2), t, window(t, T.T_LONGER[0] - 0.05, S[i][1] + 0.3, 0.1),
+                 ICE, -95, -70)
     if i == T.S_SKID:
         label_at(img, "FLAT WHEELS", lab_pt(t, (0.0, -G2, 1.6)), t, window(t, T.T_FLAT[0] - 0.05, T.T_SKID[0] - 0.1, 0.1),
                  ICE, -160)
@@ -323,12 +324,12 @@ def overlays(img, t):
     if i == T.S_CONE:
         text_block(img, [["CONES"]], CX, 430, 150, colors={0: AMBER},
                    alpha=window(t, T.T_CONES[0] - 0.05, S[i][1] + 0.3, 0.1), scale=pop(t, T.T_CONES[0] - 0.05, 0.25))
-        pill(img, "SHAPE EXAGGERATED", CX, 535, 36, alpha=0.85 * window(t, T.T_CONES[0] + 0.2, S[i][1] + 0.3, 0.1))
+        pill(img, "SHAPE EXAGGERATED", CX, 535, 46, alpha=0.85 * window(t, T.T_CONES[0] + 0.2, S[i][1] + 0.3, 0.1))
         top = T.R0 + 0.05
-        label_at(img, "WIDE", np.array(T.LAB_O) + (0.0, G2 - 0.27, top + T.K_CONE * 0.27), t,
-                 window(t, T.T_WIDE[0] - 0.05, S[i][1] + 0.3, 0.1), AMBER, -150)
-        label_at(img, "NARROW", np.array(T.LAB_O) + (0.0, G2 + 0.37, top - T.K_CONE * 0.37), t,
-                 window(t, T.T_NARROW[0] - 0.05, S[i][1] + 0.3, 0.1), ICE, -40)
+        label_at(img, "WIDE", np.array(T.LAB_O) + (0.0, -(G2 - 0.27), top + T.K_CONE * 0.27), t,
+                 window(t, T.T_WIDE[0] - 0.05, S[i][1] + 0.3, 0.1), AMBER, -170, 70)
+        label_at(img, "NARROW", np.array(T.LAB_O) + (0.0, -(G2 + 0.37), top - T.K_CONE * 0.37), t,
+                 window(t, T.T_NARROW[0] - 0.05, S[i][1] + 0.3, 0.1), ICE, -90, -90)
     if i == T.S_SHIFT:
         st = T.lab_state(t)
         pill(img, "SLIDES OUTWARD  >>", CX, 430, 54, alpha=window(t, T.T_SLIDES[0] - 0.05, T.T_WIDEP[0] - 0.1, 0.1),
