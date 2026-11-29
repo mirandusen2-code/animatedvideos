@@ -108,7 +108,8 @@ video is in brackets. Check them off in the video's `UPLOAD.md` QA section.
 - Captions sit over the lower third: keep the key object of a lab shot (e.g. the candies at the bottom of the bottle) above that band.
 
 ## Added after the salty-ocean video
-- Check the voice pace in words per minute before rendering (aim ≤ ~170 wpm for explainers); slow with formant-preserving rubberband rather than regenerating faster takes, and never speed up past atempo 1.08.
+- ~~Slow the voice with rubberband~~ REVOKED (user: the salty-ocean voice was "really bad"). Voice = the round-windows recipe: Chatterbox with michael_ref.wav, exaggeration 0.55, cfg 0.45, atempo 1.08, VO_PAUSE 0.8. Never time-stretch the voice slower and never switch to the default Chatterbox voice.
+- Run Whisper on the final sped-up clip of every line (not only the raw take) and regenerate until every key word is heard.
 - Generate 3 takes per line and keep the best by Whisper match, confidence and stall time; listen to the winner.
 - A camera that ends close to a large untextured surface turns it into a blur at full size: check the last frame of every move at full resolution, not only the contact sheet.
 - Object labels near the bottom of the frame must sit above the caption band: check every label against the caption box on the sheets.
