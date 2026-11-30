@@ -1,0 +1,167 @@
+// Solid 3D patterns that fill the box on the "field" levels. Any cut face shows the right inside, because the
+// colour is a function of the 3D position q = cen + P_object * dim (level units, passed from Python per box).
+// level: 0 femur end, 1 spongy bone, 2 red marrow, 3 marrow cells, 4 inside a red blood cell, 5 almost empty
+// space, 6 the unknown, 7 strings, 8 quantum foam, 9 the smallest piece.
+
+float h1(point p) { return cellnoise(p); }
+
+void worley(point p, output float f1, output float f2, output point c1, output float id1)
+{
+    point ip = floor(p);
+    f1 = 1e9; f2 = 1e9; c1 = p; id1 = 0;
+    for (int i = -1; i <= 1; i++)
+    for (int j = -1; j <= 1; j++)
+    for (int k = -1; k <= 1; k++) {
+        point cell = ip + vector(i, j, k);
+        vector rv = cellnoise(cell);
+        point fp = cell + rv;
+        float d = distance(p, fp);
+        if (d < f1) { f2 = f1; f1 = d; c1 = fp; id1 = cellnoise(cell + vector(7.1, 3.3, 1.7)); }
+        else if (d < f2) { f2 = d; }
+    }
+}
+
+float fbm(point p, int oct)
+{
+    float s = 0, a = 0.5, n = 0;
+    point q = p;
+    for (int i = 0; i < oct; i++) { s += a * (noise("perlin", q)); n += a; q *= 2.03; a *= 0.5; }
+    return s / n;
+}
+
+float sstep(float a, float b, float x) { return smoothstep(a, b, x); }
+
+shader fields(
+    vector cen = vector(0),
+    vector dim = vector(1),
+    float zf = 0,
+    float seed = 0,
+    int level = 0,
+    output closure color BSDF = 0)
+{
+    point po = transform("object", P);
+    point q = point(cen) + point(po[0] * dim[0], po[1] * dim[1], po[2] * dim[2]);
+    color col = color(0.8);
+    color emit = color(0);
+    float rough = 0.5;
+    float spec = 0.15;
+
+    if (level == 0) {                       // femur end: muscle around a bone with a spongy inside
+        float r = hypot(q[0] - 0.02, q[1] + 0.01);
+        float wob = 0.012 * noise("perlin", q * 7);
+        if (r < 0.30 + wob) {
+            if (r > 0.255 + wob) {           // cortical shell, with faint growth rings
+                float ring = 0.5 + 0.5 * sin(r * 260 + 3 * noise("perlin", q * 12));
+                col = mix(color(0.93, 0.89, 0.78), color(0.97, 0.94, 0.86), ring);
+                rough = 0.4;
+            } else {
+                float f1, f2, id; point c;
+                worley(q * 9 + vector(seed), f1, f2, c, id);
+                float w = f2 - f1;
+                if (w < 0.10 + 0.04 * noise("perlin", q * 20)) col = color(0.95, 0.90, 0.78);
+                else col = mix(color(0.62, 0.07, 0.10), color(0.80, 0.18, 0.18), 0.5 + 0.5 * noise("perlin", q * 30));
+            }
+        } else {                             // muscle: fascicles along z, thin fascia between
+            float f1, f2, id; point c;
+            worley(point(q[0] * 7, q[1] * 7, 0.3), f1, f2, c, id);
+            float fib = 0.5 + 0.5 * noise("perlin", point(q[0] * 90, q[1] * 90, q[2] * 4));
+            col = mix(color(0.60, 0.10, 0.12), color(0.82, 0.24, 0.24), 0.35 * fib + 0.4 * id);
+            if (f2 - f1 < 0.05) col = color(0.96, 0.84, 0.74);
+            rough = 0.45; spec = 0.25;
+        }
+    } else if (level == 1) {                // spongy bone: struts and plates, red marrow in the gaps
+        float f1, f2, id; point c;
+        point qq = q * 3.2 + vector(seed * 3.1);
+        worley(qq, f1, f2, c, id);
+        float w = f2 - f1 + 0.05 * noise("perlin", q * 25);
+        if (w < 0.11) {
+            float sh = 0.5 + 0.5 * noise("perlin", q * 40);
+            col = mix(color(0.90, 0.85, 0.72), color(0.98, 0.95, 0.87), sh);
+            rough = 0.35; spec = 0.3;
+        } else {
+            float g = noise("perlin", q * 70);
+            col = mix(color(0.58, 0.06, 0.09), color(0.85, 0.22, 0.20), 0.5 + 0.5 * g);
+            float f1b, f2b, idb; point cb;
+            worley(q * 9, f1b, f2b, cb, idb);
+            if (f1b < 0.28 && idb > 0.82) col = color(0.98, 0.88, 0.55);          // fat droplets
+        }
+    } else if (level == 2) {                // red marrow: crowded cells, fat cells, a sinusoid, one bone plate
+        float f1, f2, id; point c;
+        worley(q * 1.4 + vector(seed), f1, f2, c, id);
+        if (f2 - f1 < 0.045) {
+            col = color(0.95, 0.90, 0.78); rough = 0.35;
+        } else {
+            float g1, g2, gid; point gc;
+            worley(q * 26, g1, g2, gc, gid);
+            color cc = gid < 0.35 ? color(0.88, 0.55, 0.70) : (gid < 0.7 ? color(0.66, 0.35, 0.68) : color(0.84, 0.16, 0.18));
+            col = cc;
+            if (g1 < 0.22 && gid < 0.7) col = cc * 0.55;                           // nuclei
+            if (g2 - g1 < 0.06) col = mix(col, color(0.98, 0.86, 0.86), 0.6);      // membranes
+            float a1, a2, aid; point ac;
+            worley(q * 5.5, a1, a2, ac, aid);
+            if (a1 < 0.33 && aid > 0.72) col = color(0.99, 0.92, 0.62);           // fat cells
+            float s = abs(noise("perlin", q * 2.2 + vector(4.1)));
+            if (s < 0.035) {                                                        // sinusoid with red cells
+                col = color(0.55, 0.05, 0.08);
+                if (g1 < 0.3) col = color(0.88, 0.12, 0.12);
+            }
+        }
+    } else if (level == 3) {                // marrow cells: young blood cells, packed
+        float f1, f2, id; point c;
+        worley(q * 7 + vector(seed), f1, f2, c, id);
+        color cc = id < 0.3 ? color(0.86, 0.60, 0.80) : (id < 0.55 ? color(0.62, 0.40, 0.75) :
+                   (id < 0.85 ? color(0.86, 0.16, 0.17) : color(0.95, 0.90, 0.88)));
+        col = cc;
+        float nr = 0.20 + 0.10 * cellnoise(c + vector(2));
+        if (f1 < nr && id < 0.55) col = color(0.40, 0.18, 0.55);                   // big purple nuclei
+        if (id >= 0.55 && id < 0.85) col = mix(cc, cc * 0.75, sstep(0.0, 0.3, 0.3 - f1)); // red cells: dimple
+        if (f2 - f1 < 0.04) col = color(0.98, 0.90, 0.92);
+        rough = 0.4; spec = 0.25;
+    } else if (level == 4) {                // inside a red blood cell: a crowd of hemoglobin
+        float f1, f2, id; point c;
+        worley(q * 34 + vector(seed), f1, f2, c, id);
+        float blob = sstep(0.55, 0.25, f1);
+        color a = mix(color(0.80, 0.16, 0.16), color(0.98, 0.50, 0.30), id);
+        col = mix(color(0.45, 0.04, 0.07), a, blob);
+        col *= 0.85 + 0.3 * noise("perlin", q * 120);
+        rough = 0.35; spec = 0.3;
+    } else if (level == 5) {                // almost empty space: a thin electron haze, glowing toward the nucleus
+        float d = length(q);
+        float haze = 0.5 + 0.5 * noise("perlin", q * 6 + vector(seed));
+        col = color(0.0);
+        emit = color(0.55, 0.62, 0.95) * (0.10 + 0.10 * haze) + color(1.0, 0.60, 0.30) * 0.6 * exp(-d * 2.2);
+        float f1, f2, id; point c;
+        worley(q * 14, f1, f2, c, id);
+        if (f1 < 0.035 && id > 0.7) emit += color(0.9, 0.95, 1.0) * 3.0;
+        rough = 1.0; spec = 0;
+    } else {                                // the unknown / strings / foam / smallest: scale-free patterns
+        point s = q * 2.0 + vector(seed * 1.7);
+        float zl = zf;
+        float acc = 0, wsum = 0;
+        for (int i = 0; i < 7; i++) {
+            float w = exp(-0.5 * pow((i - 1.5 - (zl - floor(zl))) / 1.1, 2));
+            acc += w * noise("perlin", s * pow(2.0, i));
+            wsum += w;
+        }
+        float n = acc / wsum;
+        if (level == 6) {
+            float a = 0.5 + 0.5 * n;
+            col = color(0);
+            emit = mix(color(0.10, 0.25, 0.85), color(0.70, 0.30, 0.95), a) * (0.9 + 1.4 * pow(a, 3));
+            emit += color(0.85, 0.9, 1.0) * 2.5 * sstep(0.83, 0.97, a);
+        } else if (level == 7) {
+            float l = abs(noise("perlin", s * 2.0 + vector(0, 0, zl * 0.2)));
+            col = color(0);
+            emit = color(0.18, 0.22, 0.75) * 0.8 + color(0.85, 0.92, 1.0) * 4.0 * sstep(0.045, 0.0, l);
+        } else {
+            float f1, f2, id; point c;
+            float sc = level == 8 ? 6.0 : 3.0;
+            worley(s * sc, f1, f2, c, id);
+            float edge = sstep(0.12, 0.0, f2 - f1);
+            col = color(0.0);
+            emit = mix(color(0.75, 0.78, 0.98), color(0.95, 0.96, 1.0), id) * 0.9 + color(0.35, 0.35, 0.95) * 2.6 * edge;
+        }
+        rough = 1.0; spec = 0;
+    }
+    BSDF = col * diffuse(N) + spec * microfacet("ggx", N, rough * rough, 1.5, 0) + emit * emission();
+}
