@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 args = sys.argv[1:]
 OUT = args[0]
 RES = tuple(int(v) for v in args[args.index("--res") + 1].split("x")) if "--res" in args else (1280, 720)
-SPP = int(args[args.index("--spp") + 1]) if "--spp" in args else 10
+SPP = int(args[args.index("--spp") + 1]) if "--spp" in args else 8
 os.makedirs(OUT, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1195,7 +1195,7 @@ c.denoising_quality = "BALANCED"
 c.max_bounces = 4
 c.diffuse_bounces = 1
 c.glossy_bounces = 1
-c.transparent_max_bounces = 24
+c.transparent_max_bounces = 12
 c.transmission_bounces = 2
 c.caustics_reflective = False
 c.caustics_refractive = False
