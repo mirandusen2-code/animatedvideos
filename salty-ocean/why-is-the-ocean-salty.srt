@@ -1,31 +1,31 @@
 1
-00:00:00,100 --> 00:00:05,339
+00:00:00,100 --> 00:00:05,580
 If you dried up the ocean, its salt would bury all the land on Earth 500 feet deep.
 
 2
-00:00:05,953 --> 00:00:08,580
+00:00:06,040 --> 00:00:08,660
 Why is the sea so salty? Blame the rocks.
 
 3
-00:00:09,317 --> 00:00:13,759
+00:00:09,359 --> 00:00:13,439
 Rain is slightly acidic, so it slowly dissolves rocks and frees their salt.
 
 4
-00:00:14,419 --> 00:00:18,280
+00:00:14,240 --> 00:00:17,699
 Rivers carry it to the sea, but so little that they still taste fresh.
 
 5
-00:00:18,929 --> 00:00:23,780
+00:00:18,280 --> 00:00:22,420
 But the sea is a dead end: water escapes by evaporating, but salt can't.
 
 6
-00:00:24,213 --> 00:00:29,339
+00:00:22,920 --> 00:00:27,519
 So for millions of years, salt piled up, to almost half a cup in every gallon.
 
 7
-00:00:30,085 --> 00:00:34,280
+00:00:27,940 --> 00:00:32,000
 And it stopped rising: salt sinks into the seafloor as fast as it arrives.
 
 8
-00:00:35,060 --> 00:00:36,479
+00:00:32,539 --> 00:00:33,259
 And that's why,

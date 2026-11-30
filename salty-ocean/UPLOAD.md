@@ -29,13 +29,13 @@ Rivers carry salt too, just so little you can't taste it. The sea keeps every gr
 | `thumb_buried.png` | BURIED IN SALT | The aerial: only the tower top sticks out of an endless salt desert |
 
 ## QA passed
-- [x] 1080×1920, 30 fps, 1102 frames (36.7 s), h264 + aac; every frame checked on contact sheets.
+- [x] 1080×1920, 30 fps, 1007 frames (33.6 s), h264 + aac; every frame checked on contact sheets.
 - [x] Frame 0: the city at its most buried, salt crystals blowing past (and missing) the lens, "500 FT OF OCEAN SALT" on screen.
-- [x] WHY line at 5.9 s with its own picture (the diorama of mountain, river and sea, "WHY?", rain clouds on "rocks").
+- [x] WHY line at 6.0 s with its own picture (the diorama of mountain, river and sea, "WHY?", rain clouds on "rocks").
 - [x] Each step of the explanation has its own shot: acid rain freeing salt from a boulder → the river carrying a little salt → the sea as a dead end (vapor escapes, salt stays) → time-lapse with a year counter to 100,000,000 → half a cup per gallon in a kitchen → salt sinking into the seafloor ("IN = OUT").
 - [x] Sharp: no motion blur, grain or upscaling (Cycles + OIDN). No black frames (blackdetect).
 - [x] Captions synced to the measured word times, inside the safe zone; labels clear of the captions.
-- [x] Loudness −14.0 LUFS integrated.
-- [x] Voice: best of 3 takes per line, slowed with formant-preserving rubberband (0.85), never sped up; every sound effect tied to an event on screen.
-- [x] Seamless loop: seam pixel diff 4.4 (caption change only); Whisper across the seam: "…as it arrives. And that's why, if you dried up the ocean, its salt would bury all the land on Earth."
+- [x] Loudness −14.1 LUFS integrated.
+- [x] Voice: redone with the round-windows voice (Chatterbox, michael reference, atempo 1.08), best of 3–8 takes per line; Whisper hears every word of every final clip; every sound effect tied to an event on screen.
+- [x] Seamless loop: seam pixel diff 4.8 (caption change only); Whisper across the seam: "…sinks into the seafloor as fast as it arrives, and that's why, if you dried up the ocean, its salt would bury all the land on Earth."
 - [x] Facts from two+ sources in `RESEARCH.md`; US units (500 ft, cup, gallon).

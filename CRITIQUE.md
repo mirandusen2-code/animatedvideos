@@ -1,3 +1,9 @@
+# Note: "Why Is the Ocean Salty?" voice redone
+
+User feedback: the voice was bad (rubberband-slowed). Re-voiced with the round-windows recipe (Chatterbox, michael
+reference, exaggeration 0.55, cfg 0.45, atempo 1.08, best of up to 8 takes, Whisper-checked), re-timed the whole
+picture to the new voice and re-rendered all 1007 frames (33.6 s). Every frame re-checked; −14.1 LUFS; seam diff 4.8.
+
 # Critique of "How Do Trains Turn With No Steering Wheel?" (run of CRITIQUE_PROMPT.md)
 
 **First-second test: PASS.** Frame 0: a train leaning into a curve, headlights on, ballast flying past the lens,
