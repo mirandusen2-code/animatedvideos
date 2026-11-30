@@ -220,8 +220,17 @@ def big(img, value, unit, alpha, pop=1.0, color=AMBER, size=132):
     pill(img, unit, CX, 530, 46, alpha=alpha, accent=color)
 
 
-def label_at(img, text, p, t, alpha, accent=ICE, dy=-120, dx=0):
+def label_at(img, text, p, t, alpha, accent=ICE, dy=-120, dx=0, lead=False):
     x, y = project(p, t)
+    if lead and alpha > 0.01:                     # leader line + dot from the chip to the exact spot
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        dr = ImageDraw.Draw(layer)
+        a = int(255 * alpha)
+        lx, ly = x + dx, y + dy
+        for col_, w_ in (((0, 0, 0, a // 2), 8), ((*accent, a), 4)):
+            dr.line([(lx, ly), (x, y)], fill=col_, width=w_)
+        dr.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(*accent, a), outline=(0, 0, 0, a // 2), width=2)
+        img.alpha_composite(layer)
     x += dx
     x = min(max(x, SAFE[0] + 140), SAFE[2] - 140)
     pill(img, text, x, y + dy, 46, alpha=alpha, accent=accent)
@@ -339,7 +348,7 @@ def overlays(img, t):
         label_at(img, "WIDE PART", lab_pt(t, (0.0, -G2 - st["shift"], ro)), t,
                  window(t, T.T_WIDEP[0] - 0.05, S[i][1] + 0.3, 0.1), AMBER, -70)
         label_at(img, "NARROW PART", lab_pt(t, (0.0, G2 - st["shift"], ri)), t,
-                 window(t, T.T_NARROWP[0] - 0.05, S[i][1] + 0.3, 0.1), ICE, -70)
+                 window(t, T.T_NARROWP[0] - 0.05, S[i][1] + 0.3, 0.1), ICE, -150, -40)
     if i == T.S_STEER:
         label_at(img, "MORE TRACK PER TURN", T.contact_pt(t, -1), t, window(t, T.T_MORE[0] - 0.05, T.T_STEERS[0] - 0.1, 0.1),
                  AMBER, -120)
@@ -352,7 +361,7 @@ def overlays(img, t):
         fl = lab_pt(t, (0.0, -(G2 - 0.38), -(T.R0 + 0.12)))
         label_at(img, "FLANGE", fl, t, window(t, T.T_FLANGES[0] - 0.05, T.T_HARDLY[0] - 0.05, 0.1), AMBER, -380)
         label_at(img, "GAP", np.array([fl[0], fl[1] - 0.12 + 0.0 * st["shift"], 0.05]), t,
-                 window(t, T.T_HARDLY[0] - 0.05, S[i][1] + 0.3, 0.1), GREEN, -380)
+                 window(t, T.T_HARDLY[0] - 0.05, S[i][1] + 0.3, 0.1), GREEN, 150, -170, lead=True)
 
 
 # ---------------------------------------------------------------- image finishing

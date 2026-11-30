@@ -9,7 +9,7 @@ import timeline as T
 
 frames, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
-F_TRAIN = 40                                          # the train leaning into the curve, close
+F_TRAIN = 6                                           # the whole train leaning into the curve, headlights on
 F_CONE = int((T.T_NARROW[0] + 0.6) * T.FPS)           # the coned wheels with their ghost cones
 F_STEER = int((T.T_STEERS[0] + 0.6) * T.FPS)          # the wheelset steering itself, trails glowing
 for name, f, lines, colors, y in [

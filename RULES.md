@@ -115,3 +115,7 @@ video is in brackets. Check them off in the video's `UPLOAD.md` QA section.
 - Object labels near the bottom of the frame must sit above the caption band: check every label against the caption box on the sheets.
 - In subtitles, lowercase single-letter "A" too (keep "I"); read the SRT once before delivering.
 - A thumbnail with a number: the number is the biggest text.
+
+## Added after the train-wheels video
+- After the voice is final, preview every label at full size: chips clamped to the safe column can land on top of each other.
+- A label for a gap or contact point gets a leader line to the exact spot; a floating chip is ambiguous.

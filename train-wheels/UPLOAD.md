@@ -29,4 +29,13 @@ Feynman loved this one: no steering, no differential, just two cones on a stick.
 | `thumb_no_steering.png` | NO STEERING WHEEL? | The axle steering itself around the bend |
 
 ## QA passed
-QA_PLACEHOLDER
+- [x] 1080×1920, 30 fps, 1342 frames (44.7 s), h264 + aac; every frame checked on contact sheets.
+- [x] Frame 0: the train leaning into the curve, headlights on, ballast flying past the lens, "NO STEERING / SO HOW DO TRAINS TURN?" on screen.
+- [x] WHY line at 5.0 s with its own shot (the lab wheelset, "WHY?", the glowing solid axle, "1 TURN = 1 TURN").
+- [x] Each step has its own shot: outer rail longer (rails light up amber/blue) → flat wheels skid (sparks) → cones (ghost cones, WIDE/NARROW, "SHAPE EXAGGERATED") → axle slides outward (WIDE PART / NARROW PART rings) → axle steers itself through the curve → self-centering on straight track (FLANGE, GAP).
+- [x] Sharp: no motion blur, grain or upscaling (Cycles + OIDN). No black frames (blackdetect).
+- [x] Captions synced to the measured word times, inside the safe zone; labels clear of each other and of the captions.
+- [x] Loudness −14.1 LUFS integrated.
+- [x] Voice: the round-windows voice (Chatterbox, michael reference, atempo 1.08), best of 3–8 takes per line; Whisper hears every word of every final clip. Every sound effect tied to an event on screen.
+- [x] Seamless loop: seam pixel diff 6.4 (caption change only); Whisper across the seam: "…so the flanges hardly ever touch the rail. And that's how trains steer around curves with no steering wheel…"
+- [x] Facts from two+ sources in `RESEARCH.md`; US units (30 feet).

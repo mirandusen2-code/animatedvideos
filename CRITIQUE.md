@@ -1,3 +1,30 @@
+# Critique of "How Do Trains Turn With No Steering Wheel?" (run of CRITIQUE_PROMPT.md)
+
+**First-second test: PASS.** Frame 0: a train leaning into a curve, headlights on, ballast flying past the lens,
+"NO STEERING / SO HOW DO TRAINS TURN?" on screen.
+
+**WHY test: PASS.** Spoken at 5.0 s ("Why is that hard? Both wheels are locked to one solid axle…") over a cut to the lab
+wheelset with a big "WHY?", the axle glowing on "solid axle" and "1 TURN = 1 TURN".
+
+| # | Axis | Score | Evidence |
+|---|---|---|---|
+| 1 | Hook | 9 | Everyday mystery (trains have no steering wheel) + a dramatic leaning train on frame 0. |
+| 2 | Retention | 8 | 10 shots in 44.7 s; each lab shot adds a new glowing element (rails, sparks, cones, rings, trails). |
+| 3 | Clarity | 9 | Problem (solid axle, longer outer rail) → failure (skid) → trick (cones) → mechanism (slide outward, wide vs narrow) → result (steers itself, self-centers). No loose ends. |
+| 4 | Visual quality | 8 | Clean lab look, crisp steel; the world shots are simpler (flat grass, plain trees). |
+| 5 | Motion design | 8 | Wheelset rolls, slides and steers along the real curve geometry; damped centering on the straight. |
+| 6 | Typography | 9 | Short pills on the parts, leader line for GAP, "SKID!" / "CONES" / "STEERS ITSELF" pops. |
+| 7 | Voice and sound | 9 | Back to the round-windows voice after the user called the slowed salty-ocean voice bad; every word heard by Whisper; rumble, shriek, shimmer, swoosh, chime on events. |
+| 8 | Story | 9 | Question → WHY → problem → failure → solution → proof → loop "And that's how → trains steer…". |
+| 9 | Accuracy | 9 | Practical Engineering, Scientific American, Wikipedia, Feynman; exaggerated taper and "hardly ever" stated on screen / in the description. |
+| 10 | Packaging | 8 | Three thumbnails: the train question, the cone reveal, the self-steering axle. |
+
+**Fixed during QA:** voice redone in the round-windows recipe (user feedback on the salty-ocean voice), whole video re-rendered
+to the new timing; "Y part" heard by Whisper in the sped-up shift line → 8 takes, kept the one heard as "wide part";
+curve labels stacked on each other → moved along the rails; WIDE/NARROW stacked on the clamped right wheel → moved to the left
+wheel; NARROW PART touched WIDE PART → lifted; GAP label floated above the flange → placed beside the rail with a leader line;
+"SHAPE EXAGGERATED" chip below the 44 px minimum → 46 px; train thumbnail too tight → wider frame.
+
 # Critique of "Why Is the Ocean Salty?" (run of CRITIQUE_PROMPT.md)
 
 **First-second test: PASS.** Frame 0: a city half buried under a salt blizzard, crystals blowing at (and past) the lens,

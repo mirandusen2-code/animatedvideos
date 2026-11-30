@@ -1,0 +1,35 @@
+1
+00:00:00,100 --> 00:00:04,419
+Trains steer around curves with no steering wheel, using a trick hidden in their wheels.
+
+2
+00:00:04,960 --> 00:00:09,640
+Why is that hard? Both wheels are locked to one solid axle, so they always turn together.
+
+3
+00:00:10,119 --> 00:00:14,859
+But in a curve, the outer rail is longer, so the outer wheel has farther to go.
+
+4
+00:00:15,359 --> 00:00:19,719
+With flat wheels, one wheel would have to skid, and the train would screech around the bend.
+
+5
+00:00:20,219 --> 00:00:24,920
+So train wheels are shaped like cones: wide on the inside, narrow on the outside.
+
+6
+00:00:25,393 --> 00:00:32,579
+In a curve, the axle slides outward, so the outer wheel rolls on its wide part, and the inner wheel on its narrow part.
+
+7
+00:00:33,060 --> 00:00:37,899
+A wider wheel covers more track with every turn, so the axle steers itself around the bend.
+
+8
+00:00:38,371 --> 00:00:43,460
+On straight track, the same trick keeps it centered, so the flanges hardly ever touch the rail.
+
+9
+00:00:43,899 --> 00:00:44,500
+And that's how
