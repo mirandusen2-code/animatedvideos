@@ -1,0 +1,158 @@
+<title>Video naar Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool
+   IDEA a film reel being cut into numbered cans for shipping
+   PICTURE the file drawn as a strip, split into chunk cells that fill as each one ships
+   COLOUR deep green ground, white ink, lime for done, coral for trouble
+   TYPE Inter Tight 800 + Inter
+   LAYOUT title, then the drop zone + strip full width; list of uploads below */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0d1f1a);--card:light-dark(#ffffff,#132a23);--ink:light-dark(#0f1a16,#eef5ef);--mute:light-dark(#4b5a53,#a9bdb2);--line:light-dark(#d5e0d8,#25423a);--go:light-dark(#00664f,#7fe0b0);--done:light-dark(#2f9e44,#c6f36b);--bad:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:980px;margin:0 auto}
+h1{font:800 clamp(32px,6vw,48px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+p{margin:0 0 12px;color:var(--mute);max-width:62ch}
+.drop{display:block;border:2px dashed var(--go);border-radius:14px;padding:28px 20px;text-align:center;background:var(--card);cursor:pointer;margin-top:18px}
+.drop strong{display:block;font:600 20px/1.3 "Inter Tight",sans-serif;color:var(--ink)}
+.drop input{display:none}
+.drop.hot{background:color-mix(in srgb,var(--go) 12%,var(--card))}
+.strip{display:grid;gap:4px;margin:18px 0 6px;grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
+.cell{height:46px;border-radius:6px;background:var(--line);position:relative;overflow:hidden;font:600 12px/46px Inter;text-align:center;color:var(--mute)}
+.cell i{position:absolute;inset:0 auto 0 0;width:0;background:var(--go);opacity:.35;transition:width .2s}
+.cell.ok{background:var(--done);color:#0d1f1a}
+.cell.err{background:var(--bad);color:#fff}
+.status{font-weight:600;min-height:1.6em}
+.status.bad{color:var(--bad)}
+h2{font:600 22px/1.2 "Inter Tight",sans-serif;margin:28px 0 10px}
+.list{display:grid;gap:8px}
+.item{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.item b{overflow-wrap:anywhere}
+.item small{color:var(--mute);white-space:nowrap}
+button{font:600 15px Inter;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--bad);color:var(--bad)}
+.note{font-size:14px}
+</style>
+
+<div class="band">
+  <h1>Video naar Claude</h1>
+  <p>Kies een video (of ander bestand). Deze pagina knipt hem in stukken van 19 MB en zet ze in de opslag van deze pagina. Claude haalt ze daar op, zet ze weer aan elkaar en controleert elk stuk.</p>
+  <label class="drop" id="drop"><strong>Tik om een bestand te kiezen</strong><span class="note">of sleep het hierheen</span><input type="file" id="file"></label>
+  <div class="strip" id="strip"></div>
+  <div class="status" id="status">Klaar om te uploaden.</div>
+  <h2>Geüpload</h2>
+  <div class="list" id="list"><p class="note">Nog niets.</p></div>
+  <p class="note" id="usage"></p>
+</div>
+
+<script>
+{
+const CH = 19 * 1024 * 1024;
+const $ = id => document.getElementById(id);
+let assets = null, db = null;
+const st = (t, bad) => { $("status").textContent = t; $("status").className = "status" + (bad ? " bad" : ""); };
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const mb = n => (n / 1048576).toFixed(1) + " MB";
+
+function b64(u8) {
+  let s = "";
+  for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+  return btoa(s);
+}
+
+async function upChunk(u8) {
+  try {
+    const r = await assets.upload(new Blob([u8], {type: "video/mp4"}), {type: "video/mp4"});
+    return {id: r.id, enc: "raw"};
+  } catch (e) {
+    if (e && e.code === "store_unavailable") {
+      await new Promise(r => setTimeout(r, 1500));
+      return upChunk(u8);
+    }
+    if (!e || (e.code !== "unsupported_type")) throw e;
+  }
+  const half = Math.ceil(u8.length / 2);       // fallback: base64 text, in two halves so each stays under 20 MiB
+  const ids = [];
+  for (const part of [u8.subarray(0, half), u8.subarray(half)]) {
+    const r = await assets.upload(new Blob([b64(part)], {type: "text/plain"}), {type: "text/plain"});
+    ids.push(r.id);
+  }
+  return {id: ids.join("+"), enc: "b64"};
+}
+
+async function send(file) {
+  if (!assets || !db) return st("Uploaden kan alleen als eigenaar of bewerker van deze pagina.", true);
+  const n = Math.max(1, Math.ceil(file.size / CH));
+  $("strip").innerHTML = Array.from({length: n}, (_, k) => `<div class="cell" id="c${k}"><i></i>${k + 1}</div>`).join("");
+  const chunks = [];
+  for (let k = 0; k < n; k++) {
+    st(`Stuk ${k + 1} van ${n} uploaden…`);
+    $("c" + k).querySelector("i").style.width = "60%";
+    try {
+      const u8 = new Uint8Array(await file.slice(k * CH, Math.min(file.size, (k + 1) * CH)).arrayBuffer());
+      const sha = hex(await crypto.subtle.digest("SHA-256", u8));
+      const r = await upChunk(u8);
+      chunks.push({n: k, id: r.id, enc: r.enc, size: u8.length, sha256: sha});
+      $("c" + k).className = "cell ok";
+    } catch (e) {
+      $("c" + k).className = "cell err";
+      return st(`Stuk ${k + 1} mislukte (${(e && e.code) || "fout"}). Probeer het opnieuw.`, true);
+    }
+  }
+  const doc = {name: file.name, size: file.size, type: file.type || "", chunks, at: new Date().toISOString()};
+  await db.collection("uploads").add(doc);
+  st(`Klaar: ${file.name} (${mb(file.size)}) in ${n} stuk${n > 1 ? "ken" : ""}. Zeg tegen Claude dat hij er staat.`);
+  usage();
+}
+
+async function usage() {
+  try {
+    const r = await assets.list();
+    const u = r.usage;
+    $("usage").textContent = `Opslag: ${mb(u.bytes)} van ${mb(u.maxBytes)} gebruikt, ${u.files} van ${u.maxFiles} bestanden.`;
+  } catch (e) {}
+}
+
+async function remove(id, chunks) {
+  for (const c of chunks) for (const a of String(c.id).split("+")) { try { await assets.delete(a); } catch (e) {} }
+  await db.collection("uploads").doc(id).delete();
+  usage();
+}
+
+function render(snap) {
+  const docs = snap.docs || [];
+  if (!docs.length) { $("list").innerHTML = '<p class="note">Nog niets.</p>'; return; }
+  $("list").innerHTML = "";
+  for (const d of docs) {
+    const v = d.data();
+    const row = document.createElement("div");
+    row.className = "item";
+    const b = document.createElement("b"); b.textContent = v.name;
+    const s = document.createElement("small"); s.textContent = `${mb(v.size)} · ${v.chunks.length} stuk(ken) · ${String(v.at).slice(0, 16).replace("T", " ")}`;
+    const left = document.createElement("div"); left.append(b, document.createElement("br"), s);
+    const btn = document.createElement("button"); btn.textContent = "Verwijderen";
+    btn.onclick = () => { btn.disabled = true; btn.textContent = "Bezig…"; remove(d.id, v.chunks); };
+    row.append(left, btn);
+    $("list").append(row);
+  }
+}
+
+$("file").addEventListener("change", e => { const f = e.target.files[0]; if (f) send(f); e.target.value = ""; });
+const dz = $("drop");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("hot"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("hot"));
+dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("hot"); const f = e.dataTransfer.files[0]; if (f) send(f); });
+
+(async () => {
+  if (!window.claude || !window.claude.use) return st("Open deze pagina in Claude om te uploaden.", true);
+  [assets, db] = await Promise.all([claude.use("assets"), claude.use("db")]);
+  if (!assets || !db) return st("Uploaden kan alleen als eigenaar of bewerker van deze pagina.", true);
+  const timer = setTimeout(() => st("Lijst laden duurt lang; uploaden werkt wel."), 10000);
+  db.collection("uploads").orderBy("at", "desc").onSnapshot(s => { clearTimeout(timer); render(s); }, () => clearTimeout(timer));
+  usage();
+})();
+}
+</script>
