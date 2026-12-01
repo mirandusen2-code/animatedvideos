@@ -596,7 +596,7 @@ def build_proton():
 def build_quark():
     c = new_coll("quark")
     for k, (r, s, col_) in enumerate(((0.36, 1.0, (0.55, 0.45, 1.0)), (0.2, 2.5, (0.75, 0.6, 1.0)),
-                                      (0.08, 8.0, (0.95, 0.9, 1.0)))):
+                                      (0.08, 3.0, (0.90, 0.80, 1.0)))):
         m = glow(f"QH{k}", col_, s, edge=1.5)
         v, f = uv_vf(64, 32)
         mesh(f"QHalo{k}", v * r, f, m, c)
@@ -605,6 +605,17 @@ def build_quark():
     for k in range(40):
         p = g.normal(0, 0.22, 3)
         ellipsoid(f"V{k}", p, (0.008, 0.008, 0.008), sp, c, sph=SPH_S)
+    # nobody knows how small a quark is: nested fuzzy shells and swarms of virtual particles at every scale, so
+    # however deep the cuts go there is always more glow inside
+    shm = [glow("QN0", (0.42, 0.30, 1.0), 1.1, edge=1.8), glow("QN1", (0.85, 0.40, 0.95), 1.0, edge=1.8)]
+    spv = [glow("VirtA", (1.0, 0.80, 0.45), 9.0, edge=0.5), glow("VirtB", (0.55, 0.85, 1.0), 9.0, edge=0.5)]
+    for k in range(1, 12):
+        r = 0.08 * 2.0 ** (-0.7 * k)
+        v, f = uv_vf(48, 24)
+        mesh(f"QNest{k}", v * r, f, shm[k % 2], c)
+        for j in range(10):
+            p = g.normal(0, r * 0.55, 3)
+            ellipsoid(f"VN{k}_{j}", p, (r * 0.03,) * 3, spv[(j + k) % 2], c, sph=SPH_S)
     return c
 
 
