@@ -116,14 +116,33 @@ def deglass(a):
     al = a[..., 3]
     pm = a.copy()
     pm[..., :3] *= al[..., None] / 255.0
-    sm = ndimage.gaussian_filter(pm, sigma=(2.2, 2.2, 0))
-    solid = ndimage.maximum_filter(al, size=7) > 150
-    m = np.clip((140 - al) / 60.0, 0, 1) * (~solid)
+    sm = ndimage.gaussian_filter(pm, sigma=(2.0, 2.0, 0))
+    # protect fully opaque content (solid objects, edge lines) and a 3 px rim around it
+    solid = ndimage.maximum_filter((al > 247).astype(np.uint8), size=7) > 0
+    m = np.clip((247 - al) / 30.0, 0, 1) * (~solid)
     out = pm * (1 - m[..., None]) + sm * m[..., None]
     alo = out[..., 3]
     rgb = out[..., :3] / np.maximum(alo[..., None], 1e-3) * 255.0
     res = np.concatenate([np.clip(rgb, 0, 255), alo[..., None]], -1)
-    return res.astype(np.float32)
+    return bilateral(res.astype(np.float32))
+
+
+def bilateral(a):
+    """Remove the sample speckle of the glows: find areas whose fine detail is noise (high-frequency energy spread
+    over an area, but no coherent edge once smoothed) and blur only there. Lines, silhouettes and patterns stay sharp."""
+    pm = a.copy()
+    pm[..., :3] *= a[..., 3:4] / 255.0
+    sm = ndimage.gaussian_filter(pm, sigma=(2.0, 2.0, 0))
+    hp = pm - ndimage.gaussian_filter(pm, sigma=(1.0, 1.0, 0))
+    e = np.sqrt(ndimage.gaussian_filter((hp ** 2).sum(-1), 3.0))
+    gy, gx = np.gradient(ndimage.gaussian_filter(pm, sigma=(2.5, 2.5, 0)), axis=(0, 1))
+    g = np.sqrt((gx ** 2 + gy ** 2).sum(-1))
+    m = np.clip((e - 5.0) / 6.0, 0, 1) * np.clip((14.0 - g) / 6.0, 0, 1)
+    m = ndimage.gaussian_filter(m, 1.0)
+    out = pm * (1 - m[..., None]) + sm * m[..., None]
+    al = out[..., 3]
+    rgb = out[..., :3] / np.maximum(al[..., None], 1e-3) * 255.0
+    return np.concatenate([np.clip(rgb, 0, 255), al[..., None]], -1).astype(np.float32)
 
 
 def over(bg, fg):
@@ -224,36 +243,38 @@ def overlays(img, t):
     y = scale_y(L.size_at(c))
     d.polygon([(x + 8, y), (x + 24, y - 9), (x + 24, y + 9)], fill=(*AMBER, 255))
     # title, fact, why (left)
-    li = level_at(t)
-    t0, t1 = LEVEL_T0[li], LEVEL_T1[li]
-    a_in = 1.0 if li == 0 else ease((t - t0 - 0.15) / 0.45)        # frame 0 already shows the title
-    a_out = ease((t1 - t) / 0.3)
-    al = a_in * a_out
-    if al > 0.01:
-        lv = L.LEVELS[li]
-        x0 = 56
-        y0 = 210
-        d.rectangle([x0, y0 - 22, x0 + 36, y0 - 17], fill=(*AMBER, int(255 * al)))
-        tf = font(40, "Black")
-        lines = wrap(lv[2], tf, 360)
-        for i, ln in enumerate(lines):
-            text(d, (x0, y0 + 40 * i), ln, 40, "Black", INK, alpha=al)
-        yy = y0 + 40 * len(lines) + 14
-        facts = lv[3]
-        k = min(len(facts) - 1, int((t - t0) / max(0.1, (t1 - t0)) * len(facts)))
-        fk0 = t0 + (t1 - t0) * k / len(facts)
-        fa = al * (1.0 if (li == 0 and k == 0) else ease((t - fk0 - 0.1) / 0.35)) * ease((t0 + (t1 - t0) * (k + 1) / len(facts) - t) / 0.25 + (k == len(facts) - 1) * 9)
-        ff = font(21, "SemiBold")
-        for i, ln in enumerate(wrap(facts[k], ff, 340)):
-            text(d, (x0, yy + 27 * i), ln, 21, "SemiBold", SUB, alpha=fa)
-        nf = len(wrap(facts[k], ff, 340))
-        wy = yy + 27 * nf + 18
-        wa = al * ease((t - t0 - 1.6) / 0.4)
-        if wa > 0.01 and (t1 - t0) > 2.5:
-            fw = font(19, "ExtraBold")
-            wl = wrap("WHY: " + lv[4], fw, 330)
-            for i, ln in enumerate(wl):
-                text(d, (x0, wy + 25 * i), ln, 19, "ExtraBold", AMBER, alpha=wa)
+    def left(dd):
+        li = level_at(t)
+        t0, t1 = LEVEL_T0[li], LEVEL_T1[li]
+        a_in = 1.0 if li == 0 else ease((t - t0 - 0.15) / 0.45)        # frame 0 already shows the title
+        a_out = ease((t1 - t) / 0.3)
+        al = a_in * a_out
+        if al > 0.01:
+            lv = L.LEVELS[li]
+            x0 = 56
+            y0 = 210
+            dd.rectangle([x0, y0 - 22, x0 + 36, y0 - 17], fill=(*AMBER, int(255 * al)))
+            tf = font(40, "Black")
+            lines = wrap(lv[2], tf, 360)
+            for i, ln in enumerate(lines):
+                text(dd, (x0, y0 + 40 * i), ln, 40, "Black", INK, alpha=al)
+            yy = y0 + 40 * len(lines) + 14
+            facts = lv[3]
+            k = min(len(facts) - 1, int((t - t0) / max(0.1, (t1 - t0)) * len(facts)))
+            fk0 = t0 + (t1 - t0) * k / len(facts)
+            fa = al * (1.0 if (li == 0 and k == 0) else ease((t - fk0 - 0.1) / 0.35)) * ease((t0 + (t1 - t0) * (k + 1) / len(facts) - t) / 0.25 + (k == len(facts) - 1) * 9)
+            ff = font(21, "SemiBold")
+            for i, ln in enumerate(wrap(facts[k], ff, 340)):
+                text(dd, (x0, yy + 27 * i), ln, 21, "SemiBold", SUB, alpha=fa)
+            nf = len(wrap(facts[k], ff, 340))
+            wy = yy + 27 * nf + 18
+            wa = al * ease((t - t0 - 1.6) / 0.4)
+            if wa > 0.01 and (t1 - t0) > 2.5:
+                fw = font(19, "ExtraBold")
+                wl = wrap("WHY: " + lv[4], fw, 330)
+                for i, ln in enumerate(wl):
+                    text(dd, (x0, wy + 25 * i), ln, 19, "ExtraBold", AMBER, alpha=wa)
+    halo(img, left, 0.6)
 
 
 def end_card(t, last_img):
