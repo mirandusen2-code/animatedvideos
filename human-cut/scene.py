@@ -825,34 +825,47 @@ def field_mat(key):
         nt.links.new(bl["Distance"], mr.inputs["Value"])
         a = g.mix(g.red(bl["Color"]), (0.80, 0.16, 0.16), (0.98, 0.50, 0.30))
         colr = g.mix(mr.outputs[0], (0.42, 0.04, 0.07), a)
-    elif key == "empty":
-        d = g.vm("LENGTH", q)
-        glowk = g.m("EXPONENT", g.m("MULTIPLY", d, -2.2))
-        haze = g.noise(seed, 6.0)
-        sp = g.vor(q, 14.0)
-        spark = g.band(g.lt(sp["Distance"], 0.035), g.gt(g.red(sp["Color"]), 0.7))
-        e1 = g.mix(g.m("MULTIPLY", glowk, 0.8), (0.30, 0.38, 0.95), (1.0, 0.50, 0.20))
-        emit = g.mix(spark, e1, (1.0, 1.0, 1.0))
-        estr = g.m("ADD", g.m("ADD", 0.55, g.m("MULTIPLY", haze, 0.35)), g.m("ADD", g.m("MULTIPLY", glowk, 1.2),
-                                                                                  g.m("MULTIPLY", spark, 4.0)))
-        colr = (0.0, 0.0, 0.0)
     else:
+        # scale-free levels: octaves blended by the zoom inside the current anchor box (zf = log2 zoom), so the
+        # pattern keeps the same on-screen size however deep the box goes
         s = g.vm("MULTIPLY", seed, (2.0, 2.0, 2.0))
-        if key == "unknown":
-            n1 = g.noise(s, 3.0, 6.0, 0.55)
+        zf = g.attr("zf", out="Fac")
+
+        def zsum(make, sigma=0.75):
+            acc, ws = None, None
+            for j in range(-1, 7):
+                dj = g.m("DIVIDE", g.m("SUBTRACT", float(j), zf), sigma)
+                w = g.m("EXPONENT", g.m("MULTIPLY", g.m("MULTIPLY", dj, dj), -0.5))
+                v = g.m("MULTIPLY", w, make(2.0 ** j))
+                acc = v if acc is None else g.m("ADD", acc, v)
+                ws = w if ws is None else g.m("ADD", ws, w)
+            return g.m("DIVIDE", acc, ws)
+
+        if key == "empty":
+            # near-empty space: a dark, faint electron haze with rare bright specks
+            haze = zsum(lambda f: g.noise(s, 2.5 * f, 3.0, 0.55))
+            spk = zsum(lambda f: g.band(g.lt(g.vor(s, 9.0 * f)["Distance"], 0.06),
+                                        g.gt(g.red(g.vor(s, 9.0 * f)["Color"]), 0.75)))
+            emit = g.ramp(haze, [(0.35, (0.01, 0.015, 0.06)), (0.52, (0.05, 0.08, 0.30)),
+                                 (0.68, (0.22, 0.28, 0.80)), (0.82, (0.70, 0.75, 1.0))], const=False)
+            emit = g.mix(g.m("MINIMUM", g.m("MULTIPLY", spk, 3.0), 1.0), emit, (0.95, 0.97, 1.0))
+            estr = g.m("ADD", 1.0, g.m("MULTIPLY", spk, 6.0))
+        elif key == "unknown":
+            n1 = zsum(lambda f: g.noise(s, 3.0 * f, 4.0, 0.55))
             emit = g.ramp(n1, [(0.32, (0.02, 0.06, 0.45)), (0.5, (0.10, 0.30, 0.95)), (0.66, (0.55, 0.20, 0.95)),
                                (0.8, (0.85, 0.90, 1.0))], const=False)
             estr = g.m("ADD", 0.8, g.m("MULTIPLY", g.m("POWER", n1, 3.0), 4.0))
         elif key == "strings":
-            l = g.m("ABSOLUTE", g.m("SUBTRACT", g.noise(s, 2.0, 1.0), 0.5))
-            line = g.lt(l, 0.018)
+            line = zsum(lambda f: g.lt(g.m("ABSOLUTE", g.m("SUBTRACT", g.noise(s, 2.0 * f, 1.0), 0.5)), 0.018))
+            line = g.m("MINIMUM", g.m("MULTIPLY", line, 1.6), 1.0)
             emit = g.mix(line, (0.06, 0.10, 0.55), (0.88, 0.93, 1.0))
             estr = g.m("ADD", 0.8, g.m("MULTIPLY", line, 3.5))
         else:
-            ed = g.vor(s, 6.0 if key == "foam" else 3.0, "DISTANCE_TO_EDGE")
-            cl = g.vor(s, 6.0 if key == "foam" else 3.0)
-            edge = g.lt(ed["Distance"], 0.05)
-            base = g.mix(g.red(cl["Color"]), (0.30, 0.32, 0.90), (0.55, 0.45, 0.98))
+            sc = 6.0 if key == "foam" else 3.0
+            edge = zsum(lambda f: g.lt(g.vor(s, sc * f, "DISTANCE_TO_EDGE")["Distance"], 0.05))
+            edge = g.m("MINIMUM", g.m("MULTIPLY", edge, 1.6), 1.0)
+            cl = zsum(lambda f: g.red(g.vor(s, sc * f)["Color"]))
+            base = g.mix(cl, (0.30, 0.32, 0.90), (0.55, 0.45, 0.98))
             emit = g.mix(edge, base, (0.92, 0.95, 1.0))
             estr = g.m("ADD", 0.7, g.m("MULTIPLY", edge, 2.5))
         colr = (0.0, 0.0, 0.0)

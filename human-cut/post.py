@@ -184,6 +184,18 @@ def scale_y(m):
     return 120 + (hi - math.log10(max(m, L.PLANCK))) / (hi - lo) * 470
 
 
+def halo(img, draw_fn, strength=0.8):
+    """Draw text with a soft light glow behind it, so it stays readable when a tall box reaches up behind it."""
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw_fn(ImageDraw.Draw(lay, "RGBA"))
+    a = np.asarray(lay)[..., 3].astype(np.float32)
+    g = ndimage.gaussian_filter(ndimage.maximum_filter(a, size=7), 5.0)
+    glow = Image.new("RGBA", img.size, (255, 250, 245, 0))
+    glow.putalpha(Image.fromarray(np.clip(g * strength, 0, 255).astype(np.uint8)))
+    img.alpha_composite(glow) if img.mode == "RGBA" else img.paste(glow, (0, 0), glow)
+    img.paste(lay, (0, 0), lay)
+
+
 def overlays(img, t):
     d = ImageDraw.Draw(img, "RGBA")
     st = L.state(t)
@@ -195,8 +207,11 @@ def overlays(img, t):
             cut_t = m
     pop = 1.0 + 0.10 * math.exp(-max(0.0, t - cut_t) * 14) if cut_t is not None else 1.0
     f = font(int(64 * pop), "Black")
-    d.text((W / 2, 70), f"{c:,}", font=f, fill=(*INK, 255), anchor="ms")
-    text(d, (W / 2, 92), "CUTS", 15, "ExtraBold", AMBER, anchor="mm")
+
+    def counter(dd):
+        dd.text((W / 2, 70), f"{c:,}", font=f, fill=(*INK, 255), anchor="ms")
+        text(dd, (W / 2, 92), "CUTS", 15, "ExtraBold", AMBER, anchor="mm")
+    halo(img, counter)
     # size (longest edge of the kept box)
     size_label(d, W / 2, 668, L.size_at(c), 1.0)
     # scale bar on the right

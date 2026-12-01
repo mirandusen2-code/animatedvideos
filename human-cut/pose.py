@@ -160,7 +160,7 @@ if __name__ == "__main__":
         print(t, p["key"], p.get("kept", {}).get("centre"), p.get("kept", {}).get("dims"), bool(p.get("gone")), bool(p.get("knife")))
 
 
-FREE = ("unknown", "strings", "foam", "smallest")
+FREE = ("empty", "unknown", "strings", "foam", "smallest")
 
 
 def anchored(bx, li):
