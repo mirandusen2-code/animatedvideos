@@ -11,6 +11,7 @@ import sys
 import wave
 
 import numpy as np
+from scipy import ndimage
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -106,7 +107,23 @@ def load_render(d, key):
         edge = fy[:, None] * fx[None, :]
         al = np.where(dark, al * edge, al)
     a[..., 3] = al
-    return a
+    return deglass(a)
+
+
+def deglass(a):
+    """The glass faces and soft shadows are thin, low-alpha layers that carry sample noise; smooth only those
+    (premultiplied, away from solid content) so the solid objects and the edge lines stay razor sharp."""
+    al = a[..., 3]
+    pm = a.copy()
+    pm[..., :3] *= al[..., None] / 255.0
+    sm = ndimage.gaussian_filter(pm, sigma=(2.2, 2.2, 0))
+    solid = ndimage.maximum_filter(al, size=7) > 150
+    m = np.clip((140 - al) / 60.0, 0, 1) * (~solid)
+    out = pm * (1 - m[..., None]) + sm * m[..., None]
+    alo = out[..., 3]
+    rgb = out[..., :3] / np.maximum(alo[..., None], 1e-3) * 255.0
+    res = np.concatenate([np.clip(rgb, 0, 255), alo[..., None]], -1)
+    return res.astype(np.float32)
 
 
 def over(bg, fg):
@@ -194,7 +211,7 @@ def overlays(img, t):
     # title, fact, why (left)
     li = level_at(t)
     t0, t1 = LEVEL_T0[li], LEVEL_T1[li]
-    a_in = ease((t - t0 - 0.15) / 0.45)
+    a_in = 1.0 if li == 0 else ease((t - t0 - 0.15) / 0.45)        # frame 0 already shows the title
     a_out = ease((t1 - t) / 0.3)
     al = a_in * a_out
     if al > 0.01:
@@ -210,7 +227,7 @@ def overlays(img, t):
         facts = lv[3]
         k = min(len(facts) - 1, int((t - t0) / max(0.1, (t1 - t0)) * len(facts)))
         fk0 = t0 + (t1 - t0) * k / len(facts)
-        fa = al * ease((t - fk0 - 0.1) / 0.35) * ease((t0 + (t1 - t0) * (k + 1) / len(facts) - t) / 0.25 + (k == len(facts) - 1) * 9)
+        fa = al * (1.0 if (li == 0 and k == 0) else ease((t - fk0 - 0.1) / 0.35)) * ease((t0 + (t1 - t0) * (k + 1) / len(facts) - t) / 0.25 + (k == len(facts) - 1) * 9)
         ff = font(21, "SemiBold")
         for i, ln in enumerate(wrap(facts[k], ff, 340)):
             text(d, (x0, yy + 27 * i), ln, 21, "SemiBold", SUB, alpha=fa)
