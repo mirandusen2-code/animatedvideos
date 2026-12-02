@@ -6,9 +6,28 @@ Units:
 - display units: what the camera sees; a cube box at rest is BASE units on a side, standing on the floor (z = 0).
 Every cut keeps the half that holds the level's target point (so the camera dives toward the next level's subject).
 """
+import bisect
+import json
 import math
+import os
 
 import levels as L
+
+# Phases already rendered per cut (from the first, slower timeline). A retimed cut snaps each frame's phase to the
+# nearest rendered one when it is within SNAP, so the faster timeline reuses those images; others render fresh.
+_PI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase_index.json")
+PHASES = {int(k): v for k, v in json.load(open(_PI)).items()} if os.path.exists(_PI) else {}
+SNAP = 0.02
+
+
+def snap_phase(k, ph):
+    v = PHASES.get(k)
+    if not v:
+        return ph
+    i = bisect.bisect_left(v, ph)
+    best = min((v[j] for j in (i - 1, i) if 0 <= j < len(v)), key=lambda p: abs(p - ph))
+    gap = max((b - a for a, b in zip(v, v[1:])), default=0.0)       # this cut's own frame step in phase
+    return best if abs(best - ph) <= max(SNAP, 0.55 * gap) else ph
 
 BASE = 1.0
 
@@ -100,7 +119,7 @@ def frame_pose(t):
         box = dict(centre=rest_centre(dd), dims=dd, rel=CEN[(li, c)], zoom=z, cbox=c)
         return dict(end=False, li=li, c=c, kept=box, gone=None, knife=None, key=("rest", c), phase=None)
     k, a0, m, b0, axis, _ = L.CUTS[st["cut"]]
-    ph = st["phase"]
+    ph = snap_phase(k, st["phase"])
     li = L.level_of_cut(k - 1)
     s = SIDE[k]
     rel_old = CEN[(li, k - 1)]

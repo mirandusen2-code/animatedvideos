@@ -365,11 +365,13 @@ def lowpass(x, k):
     return np.convolve(x, np.ones(k) / k, mode="same")
 
 
-CUT_GAIN = 1.0          # per-cut sounds at full level
-SFX_NORM = 0.7172       # fixed sfx scale (the peak before CUT_GAIN), so turning cuts down never lifts the rest
 
 
 def make_audio():
+    """Sound modelled on the reference (measured band by band, REFERENCE_ANALYSIS.md section 7):
+    per cut a short airy 'shk' on the blade pass plus a deep sub-bass swell that is the loudest band but is felt
+    more than heard; underneath a soft sustained pad whose pitch rises as the scale shrinks; no bells, no echo.
+    Returns (music, sfx) at their final relative levels (mixed 1:1, then one linear gain)."""
     n = int(L.DUR * SR) + SR
     music = np.zeros((n, 2))
     sfx = np.zeros((n, 2))
@@ -377,108 +379,76 @@ def make_audio():
 
     def add(buf, t0, sig, g=1.0, pan=0.0):
         i = int(t0 * SR)
-        if i >= n:
+        if i >= n or i + len(sig) <= 0:
             return
         j = min(n, i + len(sig))
+        k0 = max(0, -i)
+        i = max(i, 0)
         lgain, rgain = math.cos((pan + 1) * math.pi / 4), math.sin((pan + 1) * math.pi / 4)
-        buf[i:j, 0] += g * lgain * sig[: j - i] * 1.41
-        buf[i:j, 1] += g * rgain * sig[: j - i] * 1.41
+        buf[i:j, 0] += g * lgain * sig[k0:k0 + j - i] * 1.41
+        buf[i:j, 1] += g * rgain * sig[k0:k0 + j - i] * 1.41
 
-    def thump(f0=90, f1=34, d=0.45):
-        st = np.arange(int(d * SR)) / SR
-        fr = f1 + (f0 - f1) * np.exp(-st * 18)
-        return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-st * 7) * env(len(st), 0.002, 0.1)
-
-    def shing(d=0.32, seed=0):
-        r = np.random.default_rng(seed)
-        st = np.arange(int(d * SR)) / SR
-        nz = r.standard_normal(len(st))
-        hp = nz - lowpass(nz, 6)
-        ring = sum(a * np.sin(2 * np.pi * f * st + r.uniform(0, 6)) * np.exp(-st * dk)
-                   for f, a, dk in ((3150, 0.5, 14), (5230, 0.35, 18), (7410, 0.25, 24), (2210, 0.3, 11)))
-        return (0.6 * hp * np.exp(-st * 30) + 0.5 * ring) * env(len(st), 0.001, 0.05)
-
-    def swish(d=0.22, seed=0):
+    def shk(d, seed):
+        """the blade passing: a short airy noise burst, bright but soft"""
         r = np.random.default_rng(seed)
         x = r.standard_normal(int(d * SR))
-        x = x - lowpass(x, 3)
+        x = x - lowpass(x, 6)                                    # keep the air, drop the body
         st = np.arange(len(x)) / SR
-        return x * (st / d) ** 2.5 * 0.6
+        return x * np.minimum(1, st / 0.012) * np.exp(-st * 28)
 
-    def whoosh(d=0.5, seed=0):
-        r = np.random.default_rng(seed)
-        x = lowpass(r.standard_normal(int(d * SR)), 14)
-        st = np.arange(len(x)) / SR
-        return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * st / d) ** 2
-
-    def tock(f=900, d=0.08):
+    def sub(d, f0=62.0, f1=40.0):
+        """the felt hit: a sine that glides down and decays over most of the gap to the next cut"""
         st = np.arange(int(d * SR)) / SR
-        return np.sin(2 * np.pi * f * st) * np.exp(-st * 60)
-
-    def bell(f, d=2.5):
-        st = np.arange(int(d * SR)) / SR
-        x = sum(a * np.sin(2 * np.pi * f * r_ * st) * np.exp(-st * k) for r_, a, k in
-                ((1, 1.0, 1.6), (2.76, 0.4, 3.0), (5.4, 0.2, 5.0), (8.93, 0.08, 8.0)))
-        return x * env(len(st), 0.002, 0.4)
+        fr = f1 + (f0 - f1) * np.exp(-st * 6)
+        ph = 2 * np.pi * np.cumsum(fr) / SR
+        return (np.sin(ph) + 0.15 * np.sin(2 * ph)) * np.minimum(1, st / 0.015) * np.exp(-st * 3.2) * env(len(st), 0, 0.08)
 
     def pad(f, d):
+        """a soft sustained tone: few, weak harmonics, slow fade in and out (no attack)"""
         st = np.arange(int(d * SR)) / SR
-        x = sum(np.sin(2 * np.pi * f * (1 + dt) * h * st + h) / h * math.exp(-h / 2.5)
-                for dt in (-0.004, 0.0, 0.004) for h in range(1, 6))
-        return x / 6 * env(len(st), min(1.5, d / 3), min(1.5, d / 3))
+        x = sum(np.sin(2 * np.pi * f * (1 + dt) * h * st + h) * a
+                for dt in (-0.003, 0.0, 0.003) for h, a in ((1, 1.0), (2, 0.25), (3, 0.08)))
+        return x / 4 * env(len(st), min(1.2, d / 3), min(1.6, d / 3))
 
-    # ---- calm sound design (user: the busy mix was too much): one soft swoosh per slow cut,
-    # one continuous soft air bed through the fast runs, a quiet bell per new level, silence in between.
-    def soft_swoosh(d, seed):
-        r = np.random.default_rng(seed)
-        x = lowpass(lowpass(r.standard_normal(int(d * SR)), 24), 24)
-        st = np.arange(len(x)) / SR
-        return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * st / d) ** 3
-
-    fast_t = []
+    # ---- every cut: shk on the blade pass, sub swell on contact
     for k, a, m, b, axis, side in L.CUTS:
-        if b - a < 0.6:
-            fast_t.append(m)
-        else:
-            sp = (0.2 if axis == 1 else -0.2) * (1 if side > 0 else -1)
-            add(sfx, m - 0.18, soft_swoosh(0.4, k), 0.30, sp)
-    if fast_t:                                   # one breathing air bed under the fast run, no per-cut ticks
-        t0, t1 = fast_t[0] - 0.3, fast_t[-1] + 0.4
-        r = np.random.default_rng(5)
-        x = lowpass(lowpass(r.standard_normal(int((t1 - t0) * SR)), 24), 24)
-        x /= np.abs(x).max() + 1e-9
-        st = np.arange(len(x)) / SR
-        rate = len(fast_t) / (t1 - t0)
-        x *= (0.6 + 0.4 * np.sin(2 * np.pi * 0.5 * rate * st) ** 2) * env(len(x), 1.5, 1.5)
-        add(sfx, t0, x, 0.12)
+        gap = max(0.3, b - a)
+        sp = (0.3 if axis == 1 else -0.3) * (1 if side > 0 else -1)
+        add(sfx, m - 0.03, shk(0.16, k), 0.20, sp)
+        add(sfx, m, sub(min(1.2, gap + 0.25), 60 + rng.uniform(-4, 4)), 0.50)
+    # ---- level change: the music breathes out (handled below) and a soft low swell carries the new title
     for li, t0, t1 in L.HOLDS[1:]:
-        add(sfx, t0, bell(880 * 2 ** ((li % 5) / 12), 2.5), 0.05)
-    add(sfx, L.T_END_CARD + 0.3, bell(440, 5.0), 0.08)
-    return music * 0.0, sfx
+        add(sfx, t0, sub(1.6, 55, 36), 0.35)
+    add(sfx, L.T_END_CARD, sub(4.0, 50, 30), 0.5)
 
-    # ---- music: an ambient pad; the bell melody climbs as the scale shrinks
-    beat = 60 / 72
+    # ---- music: sustained chords, the voicing climbs as the scale shrinks (smaller = higher)
+    beat = 60 / 70
     prog = [(57, 60, 64), (53, 57, 60), (48, 52, 55), (55, 59, 62)]      # Am F C G
     tt = 0.0
     bar = 0
-    while tt < L.T_END_CARD + 4:
+    while tt < L.DUR:
+        st_ = L.state(min(tt, L.T_END_CARD - 0.01))
+        depth = st_["c"] / L.NCUTS
+        up = int(round(depth * 12))                                     # up to one octave higher at the Planck end
         ch = prog[bar % 4]
         for note in ch:
-            add(music, tt, pad(440 * 2 ** ((note - 12 - 69) / 12), beat * 4 + 1.5), 0.05)
-        add(music, tt, pad(440 * 2 ** ((ch[0] - 24 - 69) / 12), beat * 4 + 1.0), 0.07)
-        for e in range(4):
-            t_e = tt + e * beat
-            st = L.state(min(t_e, L.T_END_CARD - 0.01))
-            depth = st["c"] / L.NCUTS                                     # 0 human ... 1 Planck
-            base = 60 + int(round(depth * 24))
-            scale = [0, 3, 5, 7, 10, 12]
-            nt = base + scale[(bar * 4 + e * 3) % len(scale)]
-            if nt % 12 not in (0, 2, 3, 5, 7, 8, 10):
-                nt += 1
-            add(music, t_e, bell(440 * 2 ** ((nt - 69) / 12), 1.6), 0.045, pan=0.4 * math.sin(e))
+            add(music, tt, pad(440 * 2 ** ((note + up - 69) / 12), beat * 4 + 1.6), 0.090)
+        add(music, tt, pad(440 * 2 ** ((ch[0] - 12 - 69) / 12), beat * 4 + 1.6), 0.050)
+        # slow melody: two soft long tones per bar, an octave above the chord
+        for e in (0, 2):
+            nt = ch[(bar + e) % 3] + 12 + up
+            add(music, tt + e * beat, pad(440 * 2 ** ((nt - 69) / 12), beat * 2.4), 0.040, pan=0.3 * (1 if e else -1))
         tt += beat * 4
         bar += 1
-    # gentle room for both
+    # breaths: the music dips at each level change, like the reference's short drop-outs
+    gain = np.ones(n)
+    for li, t0, t1 in L.HOLDS[1:]:
+        i0, i1 = int((t0 - 0.3) * SR), int((t0 + 1.2) * SR)
+        if 0 <= i0 < i1 <= n:
+            gain[i0:i1] = 1 - 0.55 * np.sin(np.linspace(0, np.pi, i1 - i0))
+    e0 = int(L.T_END_CARD * SR)
+    gain[e0:] *= np.linspace(1, 0, n - e0) ** 0.7                       # the end card fades out
+    music *= gain[:, None]
     return music, sfx
 
 
@@ -517,9 +487,12 @@ def main():
         return
     music, sfx = make_audio()
     mw, sw = out + ".music.wav", out + ".sfx.wav"
-    write_wav(mw, music / (np.abs(music).max() + 1e-9) * 0.8)
-    write_wav(sw, sfx / (np.abs(sfx).max() + 1e-9) * 0.9)
-    filt = ("[2:a]loudnorm=I=-20:TP=-2:LRA=11,volume=-5dB,aresample=44100[a]")   # calm mix: effects only, no music, no echo
+    pk = max(np.abs(music + sfx).max(), 1e-9)                           # one common scale keeps the balance
+    write_wav(mw, music / pk * 0.45)
+    write_wav(sw, sfx / pk * 0.45)
+    gain_db = float(os.environ.get("MIX_GAIN_DB", "5.2"))
+    filt = (f"[1:a][2:a]amix=inputs=2:normalize=0,volume={gain_db}dB,"
+            "alimiter=limit=0.75:level=false:attack=5:release=80,aresample=44100[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",

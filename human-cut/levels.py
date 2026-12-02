@@ -60,8 +60,9 @@ LEVELS = [
 ]
 KEYS = [lv[0] for lv in LEVELS]
 
-LEVEL_HOLD = 1.7              # still frames at the start of a level while its title fades in
+LEVEL_HOLD = 2.0              # still frames at the start of a level while its title fades in
 INTRO = 1.4                   # first cut after this (frame 0 already shows the figure and the title)
+TEMPO = 0.62                  # measured on the reference: steady ~0.66-0.70 s per cut (was ~1.1 s)
 END_CARD = 7.0                # dark end card
 
 
@@ -96,7 +97,7 @@ def _build():
         if k - 1 == LEVELS[li][1] and li > 0:
             holds.append((li, t, t + LEVEL_HOLD))
             t += LEVEL_HOLD
-        d = LEVELS[li][7]
+        d = max(0.45, LEVELS[li][7] * TEMPO)       # reference pace: one cut every ~0.68 s
         if LEVELS[li][0] == "unknown":            # accelerate through the unknown, slow down again near strings
             u = (k - LEVELS[li][1]) / (326 - LEVELS[li][1])
             d = 0.75 - 0.45 * math.sin(math.pi * min(1.0, u))
