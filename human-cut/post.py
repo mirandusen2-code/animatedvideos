@@ -365,6 +365,10 @@ def lowpass(x, k):
     return np.convolve(x, np.ones(k) / k, mode="same")
 
 
+CUT_GAIN = 0.6          # user: the per-cut sounds 40 % quieter
+SFX_NORM = 0.7172       # fixed sfx scale (the peak before CUT_GAIN), so turning cuts down never lifts the rest
+
+
 def make_audio():
     n = int(L.DUR * SR) + SR
     music = np.zeros((n, 2))
@@ -424,17 +428,19 @@ def make_audio():
         return x / 6 * env(len(st), min(1.5, d / 3), min(1.5, d / 3))
 
     # ---- sound effects: every cut
+    cut = np.zeros((n, 2))                       # the per-cut sounds, kept on their own so they can be turned down
     for k, a, m, b, axis, side in L.CUTS:
         dur = b - a
         fast = dur < 0.6
         sp = (0.25 if axis == 1 else -0.25) * (1 if side > 0 else -1)
-        add(sfx, m - (0.20 if not fast else 0.12), swish(0.22 if not fast else 0.13, k), 0.18 if not fast else 0.08, sp)
-        add(sfx, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.22 if not fast else 0.07, sp)
+        add(cut, m - (0.20 if not fast else 0.12), swish(0.22 if not fast else 0.13, k), 0.18 if not fast else 0.08, sp)
+        add(cut, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.22 if not fast else 0.07, sp)
         if not fast:                                                           # soft tap, no drum beat in fast runs
-            add(sfx, m, thump(110 + rng.uniform(-8, 8), 45, 0.25), 0.15)
+            add(cut, m, thump(110 + rng.uniform(-8, 8), 45, 0.25), 0.15)
         if not fast:
-            add(sfx, m + 0.05, whoosh(0.45, 1000 + k), 0.10, -sp)                 # the half slides away
-            add(sfx, a + 0.92 * dur, tock(700 + 40 * (k % 4)), 0.05)              # the kept half settles
+            add(cut, m + 0.05, whoosh(0.45, 1000 + k), 0.10, -sp)                 # the half slides away
+            add(cut, a + 0.92 * dur, tock(700 + 40 * (k % 4)), 0.05)              # the kept half settles
+    sfx += CUT_GAIN * cut
     # ---- level changes: a rising swell into a soft bell
     for li, t0, t1 in L.HOLDS[1:]:
         sw = whoosh(0.8, 77 + li)
@@ -506,10 +512,10 @@ def main():
     music, sfx = make_audio()
     mw, sw = out + ".music.wav", out + ".sfx.wav"
     write_wav(mw, music / (np.abs(music).max() + 1e-9) * 0.8)
-    write_wav(sw, sfx / (np.abs(sfx).max() + 1e-9) * 0.9)
+    write_wav(sw, sfx / SFX_NORM * 0.9)
     filt = ("[1:a]volume=0.09,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
             "[2:a]aecho=0.8:0.5:40:0.12[fx];"
-            "[mu][fx]amix=inputs=2:normalize=0,loudnorm=I=-18:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.7:level=false[a]")
+            "[mu][fx]amix=inputs=2:normalize=0,volume=10.2dB,aresample=44100,alimiter=limit=0.7:level=false[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
