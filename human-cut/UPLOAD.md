@@ -1,6 +1,6 @@
 # Upload: "Cutting a Human in Half Until the Smallest Thing"
 
-Long-form video (not a Short): 1280x720, 30 fps, about 5:01. No narration; the facts are on screen and in the srt.
+Long-form video (not a Short): 1280x720, 30 fps, about 3:59. No narration; the facts are on screen and in the srt.
 
 ## Title (recommended)
 **I Cut a Human in Half 350 Times**
@@ -21,22 +21,25 @@ The figure is an anonymous stylized 3D character. Every cut is a clean cross-sec
 
 Chapters:
 0:00 A human
-0:08 The thigh
-0:16 The thigh bone and spongy bone
-0:32 Red marrow and marrow cells
-1:00 A stem cell
-1:05 A red blood cell
-1:37 One hemoglobin molecule
-1:46 The heme
-1:57 One iron atom
-2:09 Almost empty space
-2:30 The iron nucleus
-2:39 One proton
-2:50 A quark
-3:13 Nobody knows what's down here
-4:24 Strings?
-4:36 Quantum foam?
-4:47 The smallest piece
+0:05 The thigh
+0:11 The thigh bone
+0:17 Spongy bone
+0:23 Red marrow
+0:33 Marrow cells
+0:42 A stem cell
+0:46 A red blood cell
+0:52 Inside the cell
+1:08 One hemoglobin molecule
+1:14 The heme
+1:22 One iron atom
+1:31 Almost empty space
+1:49 The iron nucleus
+1:55 One proton
+2:03 A quark
+2:18 Nobody knows what's down here
+3:29 Strings?
+3:38 Quantum foam?
+3:45 The smallest piece
 
 Sources: Bianconi et al. 2013, Annals of Human Biology (≈37 trillion cells); NIH / NCI SEER training modules (206 bones,
 red marrow); standard hematology references (≈2 million red cells per second, 120-day life, ≈270 million
@@ -64,13 +67,13 @@ on-screen title, fact and "why" line.
 | `thumb3.jpg` | WHAT'S AT THE BOTTOM OF YOU? | Curiosity angle, strings level |
 
 ## Files
-- `cutting-a-human-in-half-until-the-smallest-thing-v5.mp4`: the video.
+- `cutting-a-human-in-half-until-the-smallest-thing-v6.mp4`: the video.
 - `cutting-a-human-in-half-until-the-smallest-thing.srt`: every on-screen text with times (`make_srt.py`).
 - `thumb1.jpg`, `thumb2.jpg`, `thumb3.jpg`.
 - Source: `scene.py` (Blender), `pose.py`, `levels.py`, `post.py` (overlay + sound + encode), `render_all.sh`.
 
 ## QA
-- 1280x720, 30 fps, 9044 frames, 5:01.5; H.264 (crf 17) + AAC 192k; v5 calm sound design (user request: the mix was too busy): no music, no echo; one soft low swoosh per slow cut; one continuous soft air bed under the fast run (3:13-4:24) instead of 2 cuts' worth of sounds per second; a quiet bell per new level and at the end card. 28 % of the video is true silence. Loudness -25.4 LUFS integrated, true peak -7.0 dBFS; the loud moments are 2 dB under v4. On user request the sound is much calmer: music bed -16 dB (volume 0.09), the low thump per cut is a soft tap only on slow cuts, and the fast cut runs have no thump and quieter shings, so there is no 'du-dum' drum beat any more (bass in the fast part 11.7 dB lower than the first version).
+- 1280x720, 30 fps, 7161 frames, 3:58.7; H.264 (crf 17) + AAC 192k; v6 follows the user's reference video for tempo and sound. Tempo: one cut every ~0.68 s (measured from the reference's blade-pass hits: steady 0.66-0.70 s), a 2.0 s still at each new level, and the fast run in 'nobody knows' like the reference's. Existing renders are reused by snapping each frame's phase to the nearest rendered phase (pose.py, phase_index.json); 98 new renders; no repeated frames. Sound rebuilt band by band to the reference: per cut a soft airy 'shk' plus a deep sub-bass swell (the loudest band, felt more than heard), a quiet sustained pad whose pitch rises as the scale shrinks, music dips at each level change, no bells, no echo. Measured during action vs the reference: sub -16.7 vs -16.4 dB, mid -31.1 vs -30.3, high -39.1 vs -38.9. Loudness -16.2 LUFS (reference -16.4), true peak -2.2 dBFS (reference -2.6).
 - 5949 unique Cycles renders, all present and readable; no black frames (blackdetect).
 - Whole video checked on contact sheets every 4 s (76 frames): every level, the level cross-fades, the counter,
   ladder, size label and the end card. Text stays readable when a box or a falling half passes behind it (glow halo).
