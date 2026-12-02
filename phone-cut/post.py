@@ -1,4 +1,4 @@
-"""Post-production for "Cutting a Human in Half Until the Smallest Thing": studio gradient per level, the rendered
+"""Post-production for "Cutting a Phone in Half Until the Smallest Thing": studio gradient per level, the rendered
 box (RGBA) on top, level cross-fades, the counter / size / title / fact / why / scale bar, the end card, original
 music and sound effects (a slice + thump on every cut), loudness -14 LUFS, H.264 1280x720 30 fps.
 

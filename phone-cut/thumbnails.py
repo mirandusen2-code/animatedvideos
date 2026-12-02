@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import post as P
 from post import font
 
-SRC = sys.argv[1]          # render folder (hc_frames)
+SRC = sys.argv[1]          # render folder (pc_frames)
 OUT = os.path.dirname(os.path.abspath(__file__))
 SHIFT = 230
 
@@ -43,9 +43,9 @@ def make(frame, name, lines, accent):
 
 
 INK = (24, 26, 44)
-make(97, "thumb1.jpg", [("I CUT A", 84, INK), ("HUMAN", 130, "A"), ("IN HALF", 84, INK), ("350 TIMES", 96, "A")],
+make(95, "thumb1.jpg", [("I CUT A", 84, INK), ("PHONE", 130, "A"), ("IN HALF", 84, INK), ("150 TIMES", 96, "A")],
      (235, 120, 30))
-make(3601, "thumb2.jpg", [("97 CUTS", 96, "A"), ("LATER:", 84, INK), ("ONE IRON", 84, INK), ("ATOM", 120, "A")],
-     (235, 120, 30))
-make(8073, "thumb3.jpg", [("WHAT'S AT", 84, INK), ("THE BOTTOM", 96, INK), ("OF YOU?", 120, "A")],
-     (90, 90, 220))
+make(1759, "thumb2.jpg", [("60 CUTS", 96, "A"), ("LATER:", 84, INK), ("ONE", 84, INK), ("TRANSISTOR", 100, "A")],
+     (120, 70, 230))
+make(723, "thumb3.jpg", [("WHAT'S", 84, INK), ("INSIDE", 96, INK), ("YOUR CHIP?", 110, "A")],
+     (30, 140, 200))
