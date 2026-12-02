@@ -989,6 +989,57 @@ for key in BUILD:
     BUILD[key]()
 scale_coll("proton", 1.2)
 
+
+
+def cull_coll(src, lo, hi, name):
+    """Copy of a collection holding only the loose parts whose bounds touch the box [lo, hi] (level units)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    c = bpy.data.collections.new(name)
+    for o in src.all_objects:
+        if o.type != "MESH" or not len(o.data.vertices):
+            continue
+        me = o.data
+        nv = len(me.vertices)
+        v = np.empty(nv * 3)
+        me.vertices.foreach_get("co", v)
+        v = v.reshape(-1, 3) @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world)[:3, 3]
+        ed = np.empty(len(me.edges) * 2, dtype=np.int64)
+        me.edges.foreach_get("vertices", ed)
+        ed = ed.reshape(-1, 2)
+        n, lab = connected_components(coo_matrix((np.ones(len(ed)), (ed[:, 0], ed[:, 1])), shape=(nv, nv)),
+                                      directed=False)
+        cmin = np.full((n, 3), np.inf)
+        cmax = np.full((n, 3), -np.inf)
+        np.minimum.at(cmin, lab, v)
+        np.maximum.at(cmax, lab, v)
+        keep = np.all(cmax >= lo, 1) & np.all(cmin <= hi, 1)
+        if keep.all():
+            c.objects.link(o)
+            continue
+        if not keep.any():
+            continue
+        vk = keep[lab]
+        fs = [list(p.vertices) for p in me.polygons]
+        fk = [f for f in fs if vk[f[0]]]
+        idx = np.cumsum(vk) - 1
+        nm = mesh(name + "_" + o.name, v[vk], [[int(idx[i]) for i in f] for f in fk], me.materials[0], c,
+                  smooth=me.polygons[0].use_smooth if len(me.polygons) else False)
+    return c
+
+
+# Per-cut copies of the dense levels: for cut k both halves lie inside the box before the cut, so content outside
+# it is never seen; dropping it keeps camera rays from wading through thousands of clipped-away parts.
+STAGE = {}
+for _key in ("inside", "board", "chip", "fet", "gate", "crystal"):
+    _li = L.KEYS.index(_key)
+    _c0, _c1 = L.LEVELS[_li][1], L.LEVELS[_li + 1][1]
+    for _c in range(_c0, _c1 + 1):
+        _cen = np.array(P.CEN[(_li, _c)])
+        _d = np.array(P.level_dims(_c, _li))
+        _m = 0.02 * _d.max()
+        STAGE[(_key, _c)] = cull_coll(CONTENT[_key], _cen - _d / 2 - _m, _cen + _d / 2 + _m, f"S_{_key}_{_c}")
+
 # two instancers per mesh level: the kept part and the part that slides away
 INST = {}
 for key, cl in CONTENT.items():
@@ -1027,8 +1078,8 @@ def field_mat(key):
     def floorplan(sc):
         """die-shot colours: big functional blocks, each with its own texture (logic speckle or memory grid)"""
         r1 = cellrand(x, y, sc)
-        blk = g.ramp(r1, [(0.0, (0.15, 0.55, 0.62)), (0.22, (0.85, 0.45, 0.20)), (0.40, (0.62, 0.30, 0.70)),
-                          (0.58, (0.30, 0.42, 0.80)), (0.76, (0.75, 0.70, 0.30)), (0.9, (0.45, 0.62, 0.40))])
+        blk = g.ramp(r1, [(0.0, (0.04, 0.30, 0.38)), (0.22, (0.62, 0.22, 0.06)), (0.40, (0.36, 0.10, 0.48)),
+                          (0.58, (0.10, 0.18, 0.55)), (0.76, (0.55, 0.45, 0.08)), (0.9, (0.16, 0.38, 0.14))])
         fine = g.noise(q, sc * 40.0, 1.0, 0.5)
         grid = g.band(g.lt(g.m("FRACT", g.m("MULTIPLY", x, sc * 30.0)), 0.75),
                       g.lt(g.m("FRACT", g.m("MULTIPLY", y, sc * 30.0)), 0.75))
@@ -1042,7 +1093,7 @@ def field_mat(key):
         nt.links.new(g.comb(tex, tex, tex), bright.inputs[7])
         edge = g.m("MAXIMUM", g.lt(g.m("FRACT", g.m("MULTIPLY", x, sc)), 0.012),
                    g.lt(g.m("FRACT", g.m("MULTIPLY", y, sc)), 0.012))
-        return g.mix(edge, bright.outputs[2], (0.85, 0.85, 0.90))
+        return g.mix(edge, bright.outputs[2], (0.70, 0.70, 0.74))
 
     def stack(top, t0, r, tint=None, pitch=1.1):
         """copper wiring layers below `top`: geometric thickness t0 * r^j, lines alternating x / y per layer,
@@ -1070,14 +1121,15 @@ def field_mat(key):
         diel = (0.16, 0.18, 0.30) if tint is None else g.mix(0.38, (0.16, 0.18, 0.30), tint)
         return g.mix(cu, diel, copper), None
 
-    SIC = (0.34, 0.38, 0.50)
+    SIC = (0.16, 0.19, 0.30)
     if key in ("die", "core"):
         fp = floorplan(5.0 if key == "die" else 18.0)
         top = 0.5
         t0, depth = (0.0055, 0.03) if key == "die" else (0.022, 0.12)
         st, _ = stack(top, t0, 0.82, fp)
         active = g.band(g.lt(z, top - depth + 0.004), g.gt(z, top - depth - 0.004 * (4 if key == "core" else 1)))
-        bulk = g.mix(g.noise(q, 4.0, 3.0, 0.6), SIC, (0.42, 0.46, 0.60))
+        # bulk silicon: dark blue-grey and a little metallic (the real wafer looks like a dark mirror)
+        bulk = g.mix(g.noise(q, 4.0, 3.0, 0.6), (0.07, 0.08, 0.12), (0.13, 0.14, 0.20))
         inst = g.gt(z, top - depth)
         colr = g.mix(inst, bulk, st)
         colr = g.mix(active, colr, fp)
@@ -1086,7 +1138,7 @@ def field_mat(key):
         colr = g.mix(g.m("MULTIPLY", topf, 0.7), colr, fp)
     elif key in ("stack", "wires"):
         st, _ = stack(0.5, 0.1, 0.8, None if key == "stack" else None, 1.1 if key == "stack" else 1.25)
-        bulk = g.mix(g.noise(q, 6.0, 3.0, 0.6), SIC, (0.42, 0.46, 0.60))
+        bulk = g.mix(g.noise(q, 6.0, 3.0, 0.6), SIC, (0.22, 0.25, 0.38))
         colr = g.mix(g.gt(z, -0.02), bulk, st)
         act = g.band(g.lt(z, 0.0), g.gt(z, -0.02))
         colr = g.mix(act, colr, (0.62, 0.30, 0.70))
@@ -1098,7 +1150,7 @@ def field_mat(key):
         ctx = g.lt(g.m("ABSOLUTE", g.m("SUBTRACT", g.m("FRACT", g.m("DIVIDE", g.m("ADD", x, 0.04), 0.08)), 0.5)),
                    0.12)
         finy = g.lt(g.m("ABSOLUTE", g.m("SUBTRACT", g.m("FRACT", g.m("DIVIDE", y, 0.045)), 0.5)), 0.16)
-        si = g.mix(g.noise(q, 30.0, 2.0, 0.5), (0.45, 0.55, 0.78), (0.52, 0.62, 0.86))
+        si = g.mix(g.noise(q, 30.0, 2.0, 0.5), (0.20, 0.26, 0.45), (0.25, 0.31, 0.52))
         sti = (0.86, 0.90, 0.96)
         gate = (0.52, 0.38, 0.82)
         hk = (0.85, 0.45, 0.95)
@@ -1341,9 +1393,50 @@ def light(name, loc, target, energy, size, color):
     return o
 
 
-light("Key", (-2.8, -2.6, 4.6), (0, 0, 0.4), 850.0, 2.5, (1.0, 0.97, 0.93))
-light("Fill", (4.0, -2.0, 2.5), (0, 0, 0.4), 140.0, 4.0, (0.92, 0.95, 1.0))
-light("Rim", (1.5, 5.0, 3.5), (0, 0, 0.4), 320.0, 3.0, (1.0, 1.0, 1.0))
+LIGHTS = [light("Key", (-2.8, -2.6, 4.6), (0, 0, 0.4), 850.0, 2.5, (1.0, 0.97, 0.93)),
+          light("Fill", (4.0, -2.0, 2.5), (0, 0, 0.4), 140.0, 4.0, (0.92, 0.95, 1.0)),
+          light("Rim", (1.5, 5.0, 3.5), (0, 0, 0.4), 320.0, 3.0, (1.0, 1.0, 1.0))]
+
+# Shadow proxies. Levels whose content fills the box (circuit board, chip package, transistor, crystal) hold
+# thousands of parts; most lie outside the box and are clipped away by transparency, and every shadow ray has to
+# pass through all of them (5 min a frame, or a black blot when the bounce limit runs out). So those parts cast no
+# shadows; a plain box does instead, but only onto the floor: each light gets a twin that lights the floor alone
+# and is blocked only by the proxies and the knife, while the original lights everything except the floor.
+PROXY_KEYS = ("inside", "board", "chip", "fet", "gate", "crystal")
+for _cl in [CONTENT[_k] for _k in PROXY_KEYS] + list(STAGE.values()):
+    for _o in _cl.all_objects:
+        _o.visible_shadow = False
+SHADOW = {}
+for _p in ("kept", "gone"):
+    _o = mesh("Shadow_" + _p, _cv, _cf, bpy.data.materials.new("ShadowM"), col, smooth=False)
+    _o.visible_camera = _o.visible_diffuse = _o.visible_glossy = False
+    _o.visible_transmission = _o.visible_volume_scatter = False
+    _o.hide_render = True
+    SHADOW[_p] = _o
+
+
+def _excl(name, objs):
+    c = bpy.data.collections.new(name)
+    for o in objs:
+        c.objects.link(o)
+        c.collection_objects[len(c.objects) - 1].light_linking.link_state = "EXCLUDE"
+    return c
+
+
+FLOOR_ONLY = bpy.data.collections.new("FloorOnly")
+FLOOR_ONLY.objects.link(floor)
+NOT_FLOOR = _excl("NotFloor", [floor])
+NO_PROXY = _excl("NoProxy", list(SHADOW.values()))
+for _L in list(LIGHTS):
+    _t = _L.copy()
+    _t.data = _L.data.copy()
+    _t.name = _L.name + "_floor"
+    col.objects.link(_t)
+    _L.light_linking.receiver_collection = NOT_FLOOR
+    if os.environ.get("LLT") != "noblock":
+        _L.light_linking.blocker_collection = NO_PROXY
+    _t.light_linking.receiver_collection = FLOOR_ONLY
+    LIGHTS.append(_t)
 world = bpy.data.worlds.new("W")
 scene.world = world
 world.use_nodes = True
@@ -1406,6 +1499,9 @@ def place_part(part, key, kind, bx, li):
     if kind == "mesh":
         e = INST[(key, part)]
         e.hide_render = False
+        cb = bx["cbox"] - (1 if bx.get("flip") else 0)
+        if (key, cb) in STAGE:
+            e.instance_collection = STAGE[(key, cb)]
         z = bx["zoom"]
         rel = np.array(bx["rel"])
         e.matrix_world = Matrix.Translation(V(tuple(c - rel * z))) @ Matrix.Scale(z, 4)
@@ -1418,6 +1514,11 @@ def place_part(part, key, kind, bx, li):
         EDGES[part].hide_render = False
         EDGES[part].location = tuple(c)
         set_edges(EDGES[part], dims)
+        if key in PROXY_KEYS:
+            sh = SHADOW[part]
+            sh.hide_render = False
+            sh.location = tuple(c)
+            sh.scale = tuple(dims * 0.98)
     else:
         b = BLOCK[part]
         b.hide_render = False
@@ -1434,7 +1535,7 @@ def place_part(part, key, kind, bx, li):
         b["seed"] = float(li)
 
 
-ALL_DYN = list(INST.values()) + list(BLOCK.values()) + list(GLASS.values()) + list(EDGES.values()) + KNIFE
+ALL_DYN = list(INST.values()) + list(SHADOW.values()) + list(BLOCK.values()) + list(GLASS.values()) + list(EDGES.values()) + KNIFE
 
 
 def pose(p):
@@ -1501,7 +1602,7 @@ c.denoising_quality = "BALANCED"
 c.max_bounces = 4
 c.diffuse_bounces = 1
 c.glossy_bounces = 1
-c.transparent_max_bounces = int(os.environ.get("TBOUNCE", "64"))
+c.transparent_max_bounces = int(os.environ.get("TBOUNCE", "512"))
 c.transmission_bounces = 2
 c.caustics_reflective = False
 c.caustics_refractive = False
