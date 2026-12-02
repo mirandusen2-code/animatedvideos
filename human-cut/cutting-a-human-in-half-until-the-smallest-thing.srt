@@ -1,0 +1,321 @@
+1
+00:00:00,000 --> 00:00:02,025
+A Human
+
+2
+00:00:02,075 --> 00:00:04,100
+About 6 feet tall, 37 trillion cells
+
+3
+00:00:04,150 --> 00:00:06,175
+206 bones hold it all up
+
+4
+00:00:06,225 --> 00:00:08,250
+Everything you are is built from smaller parts.
+
+5
+00:00:08,300 --> 00:00:10,325
+The Thigh
+
+6
+00:00:10,375 --> 00:00:12,400
+The biggest muscles in your body
+
+7
+00:00:12,450 --> 00:00:14,475
+Wrapped around one long bone
+
+8
+00:00:14,525 --> 00:00:16,550
+Muscles pull on bones: that's how you move.
+
+9
+00:00:16,600 --> 00:00:18,550
+The Thigh Bone
+
+10
+00:00:18,600 --> 00:00:20,550
+The longest, strongest bone you have
+
+11
+00:00:20,600 --> 00:00:22,550
+Hard outside, soft inside
+
+12
+00:00:22,600 --> 00:00:24,550
+A hollow tube is light but hard to bend.
+
+13
+00:00:24,600 --> 00:00:26,550
+Spongy Bone
+
+14
+00:00:26,600 --> 00:00:28,550
+A honeycomb of thin struts
+
+15
+00:00:28,600 --> 00:00:30,550
+Strong where the forces push
+
+16
+00:00:30,600 --> 00:00:32,550
+Struts grow along the lines of stress.
+
+17
+00:00:32,600 --> 00:00:35,975
+Red Marrow
+
+18
+00:00:36,025 --> 00:00:39,400
+Your blood factory
+
+19
+00:00:39,450 --> 00:00:42,825
+About 2 million red blood cells made every second
+
+20
+00:00:42,875 --> 00:00:46,250
+Old blood cells wear out, so new ones never stop.
+
+21
+00:00:46,300 --> 00:00:49,675
+Marrow Cells
+
+22
+00:00:49,725 --> 00:00:53,100
+Young blood cells packed together
+
+23
+00:00:53,150 --> 00:00:56,525
+Each one on its way to the blood
+
+24
+00:00:56,575 --> 00:00:59,950
+They squeeze into the blood through tiny gaps.
+
+25
+00:01:00,000 --> 00:01:01,200
+A Stem Cell
+
+26
+00:01:01,250 --> 00:01:02,450
+It can become any kind of blood cell
+
+27
+00:01:02,500 --> 00:01:03,700
+Red cells, white cells, platelets
+
+28
+00:01:03,750 --> 00:01:04,950
+One stem cell can make millions of blood cells.
+
+29
+00:01:05,000 --> 00:01:07,025
+A Red Blood Cell
+
+30
+00:01:07,075 --> 00:01:09,100
+No nucleus: it's pushed out to make room
+
+31
+00:01:09,150 --> 00:01:11,175
+Lives about 120 days
+
+32
+00:01:11,225 --> 00:01:13,250
+The dimpled disc shape lets it bend through capillaries.
+
+33
+00:01:13,300 --> 00:01:19,375
+Inside The Cell
+
+34
+00:01:19,425 --> 00:01:25,500
+Packed with hemoglobin
+
+35
+00:01:25,550 --> 00:01:31,625
+About 270 million molecules in one cell
+
+36
+00:01:31,675 --> 00:01:37,750
+Hemoglobin is what carries oxygen.
+
+37
+00:01:37,800 --> 00:01:39,825
+One Hemoglobin
+
+38
+00:01:39,875 --> 00:01:41,900
+Four chains, four iron atoms
+
+39
+00:01:41,950 --> 00:01:43,975
+Each iron grabs one oxygen molecule
+
+40
+00:01:44,025 --> 00:01:46,050
+That's how your lungs' oxygen reaches every cell.
+
+41
+00:01:46,100 --> 00:01:48,950
+The Heme
+
+42
+00:01:49,000 --> 00:01:51,850
+A flat ring with iron in the middle
+
+43
+00:01:51,900 --> 00:01:54,750
+Rings like this make blood red
+
+44
+00:01:54,800 --> 00:01:57,650
+The ring holds the iron just right to grab oxygen.
+
+45
+00:01:57,700 --> 00:02:00,550
+One Iron Atom
+
+46
+00:02:00,600 --> 00:02:03,450
+26 electrons around a tiny nucleus
+
+47
+00:02:03,500 --> 00:02:06,350
+The same iron as in a nail
+
+48
+00:02:06,400 --> 00:02:09,250
+Iron came from dying stars.
+
+49
+00:02:09,300 --> 00:02:14,625
+Almost Empty Space
+
+50
+00:02:14,675 --> 00:02:20,000
+The nucleus is 30,000 times smaller than the atom
+
+51
+00:02:20,050 --> 00:02:25,375
+If the atom were a stadium, the nucleus would be a pea
+
+52
+00:02:25,425 --> 00:02:30,750
+Matter is almost all empty space.
+
+53
+00:02:30,800 --> 00:02:32,825
+The Iron Nucleus
+
+54
+00:02:32,875 --> 00:02:34,900
+26 protons and 30 neutrons
+
+55
+00:02:34,950 --> 00:02:36,975
+Almost all of the atom's mass
+
+56
+00:02:37,025 --> 00:02:39,050
+The strong force glues them together.
+
+57
+00:02:39,100 --> 00:02:41,950
+One Proton
+
+58
+00:02:42,000 --> 00:02:44,850
+Three quarks, held by gluons
+
+59
+00:02:44,900 --> 00:02:47,750
+Two up quarks, one down quark
+
+60
+00:02:47,800 --> 00:02:50,650
+Gluons pull harder the farther quarks get apart.
+
+61
+00:02:50,700 --> 00:02:56,325
+A Quark
+
+62
+00:02:56,375 --> 00:03:02,000
+Smaller than any experiment can measure
+
+63
+00:03:02,050 --> 00:03:07,675
+Maybe it has no size at all
+
+64
+00:03:07,725 --> 00:03:13,350
+Nobody has ever pulled a single quark out.
+
+65
+00:03:13,400 --> 00:03:27,503
+Nobody Knows What's Down Here
+
+66
+00:03:27,553 --> 00:03:41,656
+Past halfway: 173 cuts to go
+
+67
+00:03:41,706 --> 00:03:55,810
+No experiment can see this small
+
+68
+00:03:55,860 --> 00:04:09,963
+Smaller than anything ever measured
+
+69
+00:04:10,013 --> 00:04:24,116
+Physics has no tested answer below here.
+
+70
+00:04:24,166 --> 00:04:28,283
+Strings?
+
+71
+00:04:28,333 --> 00:04:32,450
+One unproven idea: tiny vibrating strings
+
+72
+00:04:32,500 --> 00:04:36,616
+Different vibrations would be different particles.
+
+73
+00:04:36,666 --> 00:04:40,183
+Quantum Foam?
+
+74
+00:04:40,233 --> 00:04:43,750
+Here space itself may start to bubble
+
+75
+00:04:43,800 --> 00:04:47,316
+At this scale, gravity and quantum physics collide.
+
+76
+00:04:47,366 --> 00:04:49,091
+The Smallest Piece
+
+77
+00:04:49,141 --> 00:04:50,866
+Barely bigger than the Planck length
+
+78
+00:04:50,916 --> 00:04:52,641
+One more cut?
+
+79
+00:04:52,691 --> 00:04:54,416
+Below this, length itself may stop making sense.
+
+80
+00:04:54,966 --> 00:05:01,466
+The Planck length: 1.6 × 10^-35 m.
+350 cuts from a 6-foot human. You cannot cut any further.
+
