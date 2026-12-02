@@ -70,7 +70,7 @@ on-screen title, fact and "why" line.
 - Source: `scene.py` (Blender), `pose.py`, `levels.py`, `post.py` (overlay + sound + encode), `render_all.sh`.
 
 ## QA
-- 1280x720, 30 fps, 9044 frames, 5:01.5; H.264 (crf 17) + AAC 192k; loudness -14.8 LUFS integrated, true peak -0.6 dBFS. Music bed lowered 5 dB (volume 0.55 -> 0.30) on user request; sound effects unchanged.
+- 1280x720, 30 fps, 9044 frames, 5:01.5; H.264 (crf 17) + AAC 192k; loudness -17.2 LUFS integrated, true peak -0.3 dBFS (limiter). Music bed lowered on user request to a true background: volume 0.55 -> 0.09 (-16 dB), measured -39 LUFS against -26.5 LUFS for the sound effects (12.5 dB under).
 - 5949 unique Cycles renders, all present and readable; no black frames (blackdetect).
 - Whole video checked on contact sheets every 4 s (76 frames): every level, the level cross-fades, the counter,
   ladder, size label and the end card. Text stays readable when a box or a falling half passes behind it (glow halo).

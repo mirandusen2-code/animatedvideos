@@ -506,9 +506,9 @@ def main():
     mw, sw = out + ".music.wav", out + ".sfx.wav"
     write_wav(mw, music / (np.abs(music).max() + 1e-9) * 0.8)
     write_wav(sw, sfx / (np.abs(sfx).max() + 1e-9) * 0.9)
-    filt = ("[1:a]volume=0.30,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
+    filt = ("[1:a]volume=0.09,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
             "[2:a]aecho=0.8:0.5:40:0.12[fx];"
-            "[mu][fx]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]")
+            "[mu][fx]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.84:level=false[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
