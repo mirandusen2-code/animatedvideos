@@ -427,28 +427,34 @@ def make_audio():
                 for dt in (-0.004, 0.0, 0.004) for h in range(1, 6))
         return x / 6 * env(len(st), min(1.5, d / 3), min(1.5, d / 3))
 
-    # ---- sound effects: every cut
-    cut = np.zeros((n, 2))                       # the per-cut sounds, kept on their own so they can be turned down
+    # ---- calm sound design (user: the busy mix was too much): one soft swoosh per slow cut,
+    # one continuous soft air bed through the fast runs, a quiet bell per new level, silence in between.
+    def soft_swoosh(d, seed):
+        r = np.random.default_rng(seed)
+        x = lowpass(lowpass(r.standard_normal(int(d * SR)), 24), 24)
+        st = np.arange(len(x)) / SR
+        return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * st / d) ** 3
+
+    fast_t = []
     for k, a, m, b, axis, side in L.CUTS:
-        dur = b - a
-        fast = dur < 0.6
-        sp = (0.25 if axis == 1 else -0.25) * (1 if side > 0 else -1)
-        add(cut, m - (0.20 if not fast else 0.12), swish(0.22 if not fast else 0.13, k), 0.18 if not fast else 0.08, sp)
-        add(cut, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.11 if not fast else 0.035, sp)   # half: softer metal
-        if not fast:                                                           # soft tap, no drum beat in fast runs
-            add(cut, m, thump(110 + rng.uniform(-8, 8), 45, 0.25), 0.15)
-        if not fast:
-            add(cut, m + 0.05, whoosh(0.45, 1000 + k), 0.10, -sp)                 # the half slides away
-            add(cut, a + 0.92 * dur, tock(700 + 40 * (k % 4)), 0.05)              # the kept half settles
-    sfx += CUT_GAIN * cut
-    # ---- level changes: a rising swell into a soft bell
+        if b - a < 0.6:
+            fast_t.append(m)
+        else:
+            sp = (0.2 if axis == 1 else -0.2) * (1 if side > 0 else -1)
+            add(sfx, m - 0.18, soft_swoosh(0.4, k), 0.30, sp)
+    if fast_t:                                   # one breathing air bed under the fast run, no per-cut ticks
+        t0, t1 = fast_t[0] - 0.3, fast_t[-1] + 0.4
+        r = np.random.default_rng(5)
+        x = lowpass(lowpass(r.standard_normal(int((t1 - t0) * SR)), 24), 24)
+        x /= np.abs(x).max() + 1e-9
+        st = np.arange(len(x)) / SR
+        rate = len(fast_t) / (t1 - t0)
+        x *= (0.6 + 0.4 * np.sin(2 * np.pi * 0.5 * rate * st) ** 2) * env(len(x), 1.5, 1.5)
+        add(sfx, t0, x, 0.12)
     for li, t0, t1 in L.HOLDS[1:]:
-        sw = whoosh(0.8, 77 + li)
-        add(sfx, t0 - 0.55, sw * np.linspace(0, 1, len(sw)), 0.16)
-        add(sfx, t0, bell(880 * 2 ** ((li % 5) / 12), 2.5), 0.10)
-    # end: low boom and a long bell
-    add(sfx, L.T_END_CARD, thump(70, 28, 2.5), 0.35)
-    add(sfx, L.T_END_CARD + 0.3, bell(440, 5.0), 0.15)
+        add(sfx, t0, bell(880 * 2 ** ((li % 5) / 12), 2.5), 0.05)
+    add(sfx, L.T_END_CARD + 0.3, bell(440, 5.0), 0.08)
+    return music * 0.0, sfx
 
     # ---- music: an ambient pad; the bell melody climbs as the scale shrinks
     beat = 60 / 72
@@ -512,10 +518,8 @@ def main():
     music, sfx = make_audio()
     mw, sw = out + ".music.wav", out + ".sfx.wav"
     write_wav(mw, music / (np.abs(music).max() + 1e-9) * 0.8)
-    write_wav(sw, sfx / SFX_NORM * 0.9)
-    filt = ("[1:a]volume=0.027,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
-            "[2:a]highshelf=f=2500:g=-8,lowpass=f=9000,aecho=0.8:0.5:40:0.12[fx];"
-            "[mu][fx]amix=inputs=2:normalize=0,volume=10.2dB,alimiter=limit=0.35:level=false:attack=2:release=60,loudnorm=I=-19:TP=-2:LRA=11,volume=0.6,aresample=44100[a]")
+    write_wav(sw, sfx / (np.abs(sfx).max() + 1e-9) * 0.9)
+    filt = ("[2:a]loudnorm=I=-20:TP=-2:LRA=11,volume=-5dB,aresample=44100[a]")   # calm mix: effects only, no music, no echo
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
