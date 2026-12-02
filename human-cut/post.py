@@ -434,7 +434,7 @@ def make_audio():
         fast = dur < 0.6
         sp = (0.25 if axis == 1 else -0.25) * (1 if side > 0 else -1)
         add(cut, m - (0.20 if not fast else 0.12), swish(0.22 if not fast else 0.13, k), 0.18 if not fast else 0.08, sp)
-        add(cut, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.22 if not fast else 0.07, sp)
+        add(cut, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.11 if not fast else 0.035, sp)   # half: softer metal
         if not fast:                                                           # soft tap, no drum beat in fast runs
             add(cut, m, thump(110 + rng.uniform(-8, 8), 45, 0.25), 0.15)
         if not fast:
@@ -514,8 +514,8 @@ def main():
     write_wav(mw, music / (np.abs(music).max() + 1e-9) * 0.8)
     write_wav(sw, sfx / SFX_NORM * 0.9)
     filt = ("[1:a]volume=0.027,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
-            "[2:a]aecho=0.8:0.5:40:0.12[fx];"
-            "[mu][fx]amix=inputs=2:normalize=0,volume=10.2dB,alimiter=limit=0.35:level=false:attack=2:release=60,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[a]")
+            "[2:a]highshelf=f=2500:g=-8,lowpass=f=9000,aecho=0.8:0.5:40:0.12[fx];"
+            "[mu][fx]amix=inputs=2:normalize=0,volume=10.2dB,alimiter=limit=0.35:level=false:attack=2:release=60,loudnorm=I=-19:TP=-2:LRA=11,aresample=44100[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",

@@ -64,13 +64,13 @@ on-screen title, fact and "why" line.
 | `thumb3.jpg` | WHAT'S AT THE BOTTOM OF YOU? | Curiosity angle, strings level |
 
 ## Files
-- `cutting-a-human-in-half-until-the-smallest-thing-v2.mp4`: the video.
+- `cutting-a-human-in-half-until-the-smallest-thing-v3.mp4`: the video.
 - `cutting-a-human-in-half-until-the-smallest-thing.srt`: every on-screen text with times (`make_srt.py`).
 - `thumb1.jpg`, `thumb2.jpg`, `thumb3.jpg`.
 - Source: `scene.py` (Blender), `pose.py`, `levels.py`, `post.py` (overlay + sound + encode), `render_all.sh`.
 
 ## QA
-- 1280x720, 30 fps, 9044 frames, 5:01.5; H.264 (crf 17) + AAC 192k; loudness -17.0 LUFS integrated, true peak -1.1 dBFS (gentle limiter + loudnorm). Background music (pad + bell melody) is at volume 0.027, 26 dB under its first level, so it is only a faint bed; the per-cut sounds are at their normal level. v2 file name so players do not show a cached older version. On user request the sound is much calmer: music bed -16 dB (volume 0.09), the low thump per cut is a soft tap only on slow cuts, and the fast cut runs have no thump and quieter shings, so there is no 'du-dum' drum beat any more (bass in the fast part 11.7 dB lower than the first version).
+- 1280x720, 30 fps, 9044 frames, 5:01.5; H.264 (crf 17) + AAC 192k; loudness -20.0 LUFS integrated, true peak -2.0 dBFS (on user request, quieter than YouTube's -14 so it is comfortable on a phone). Background music (pad + bell melody) at volume 0.027, 26 dB under its first level. Knife 'shing' halved and the effects softened (high shelf -8 dB above 2.5 kHz, low-pass 9 kHz): energy above 2 kHz is 11 dB lower than v2. v3 file name so players do not show a cached older version. On user request the sound is much calmer: music bed -16 dB (volume 0.09), the low thump per cut is a soft tap only on slow cuts, and the fast cut runs have no thump and quieter shings, so there is no 'du-dum' drum beat any more (bass in the fast part 11.7 dB lower than the first version).
 - 5949 unique Cycles renders, all present and readable; no black frames (blackdetect).
 - Whole video checked on contact sheets every 4 s (76 frames): every level, the level cross-fades, the counter,
   ladder, size label and the end card. Text stays readable when a box or a falling half passes behind it (glow halo).
