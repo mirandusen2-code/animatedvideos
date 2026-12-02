@@ -478,6 +478,23 @@ def write_wav(path, x):
         w.writeframes(pcm.tobytes())
 
 
+def render_seg(args):
+    d, seg_dir, a, b = args
+    cache = {}
+    tmp = f"{seg_dir}/{a:05d}.tmp.mp4"
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+           "-r", str(L.FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
+           "-threads", "1", tmp]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for f in range(a, b):
+        ff.stdin.write(render_frame(d, f, cache).tobytes())
+    ff.stdin.close()
+    if ff.wait() != 0:
+        raise RuntimeError(f"segment {a} failed")
+    os.rename(tmp, f"{seg_dir}/{a:05d}.mp4")
+    return a
+
+
 def main():
     d, out = sys.argv[1], sys.argv[2]
     cache = {}
@@ -496,13 +513,23 @@ def main():
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
            "-t", str(L.DUR), "-movflags", "+faststart", out]
-    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for f in range(L.NFRAMES):
-        ff.stdin.write(render_frame(d, f, cache).tobytes())
-        if f % 300 == 0:
-            print(f"post {f}/{L.NFRAMES}", flush=True)
-    ff.stdin.close()
-    ff.wait()
+    seg_dir = out + ".segs"
+    os.makedirs(seg_dir, exist_ok=True)
+    CH = 600
+    starts = list(range(0, L.NFRAMES, CH))
+    todo = [a for a in starts if not os.path.exists(f"{seg_dir}/{a:05d}.mp4")]
+    from multiprocessing import Pool
+    with Pool(int(os.environ.get("JOBS", "4"))) as pool:
+        for a in pool.imap_unordered(render_seg, [(d, seg_dir, a, min(a + CH, L.NFRAMES)) for a in todo]):
+            print("seg done", a, flush=True)
+    lst = f"{seg_dir}/list.txt"
+    with open(lst, "w") as fh:
+        for a in starts:
+            fh.write(f"file '{a:05d}.mp4'\n")
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", mw, "-i", sw,
+           "-filter_complex", filt, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+           "-t", str(L.DUR), "-movflags", "+faststart", out]
+    subprocess.run(cmd, check=True)
     os.remove(mw)
     os.remove(sw)
     print("done:", out)
