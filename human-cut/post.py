@@ -428,9 +428,10 @@ def make_audio():
         dur = b - a
         fast = dur < 0.6
         sp = (0.25 if axis == 1 else -0.25) * (1 if side > 0 else -1)
-        add(sfx, m - (0.20 if not fast else 0.12), swish(0.22 if not fast else 0.13, k), 0.18, sp)
-        add(sfx, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.22 if not fast else 0.15, sp)
-        add(sfx, m, thump(95 + rng.uniform(-8, 8), 34), 0.85 if not fast else 0.55)
+        add(sfx, m - (0.20 if not fast else 0.12), swish(0.22 if not fast else 0.13, k), 0.18 if not fast else 0.08, sp)
+        add(sfx, m - 0.005, shing(0.32 if not fast else 0.18, k), 0.22 if not fast else 0.07, sp)
+        if not fast:                                                           # soft tap, no drum beat in fast runs
+            add(sfx, m, thump(110 + rng.uniform(-8, 8), 45, 0.25), 0.15)
         if not fast:
             add(sfx, m + 0.05, whoosh(0.45, 1000 + k), 0.10, -sp)                 # the half slides away
             add(sfx, a + 0.92 * dur, tock(700 + 40 * (k % 4)), 0.05)              # the kept half settles
@@ -440,7 +441,7 @@ def make_audio():
         add(sfx, t0 - 0.55, sw * np.linspace(0, 1, len(sw)), 0.16)
         add(sfx, t0, bell(880 * 2 ** ((li % 5) / 12), 2.5), 0.10)
     # end: low boom and a long bell
-    add(sfx, L.T_END_CARD, thump(70, 28, 2.5), 0.9)
+    add(sfx, L.T_END_CARD, thump(70, 28, 2.5), 0.35)
     add(sfx, L.T_END_CARD + 0.3, bell(440, 5.0), 0.15)
 
     # ---- music: an ambient pad; the bell melody climbs as the scale shrinks
@@ -508,7 +509,7 @@ def main():
     write_wav(sw, sfx / (np.abs(sfx).max() + 1e-9) * 0.9)
     filt = ("[1:a]volume=0.09,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
             "[2:a]aecho=0.8:0.5:40:0.12[fx];"
-            "[mu][fx]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.84:level=false[a]")
+            "[mu][fx]amix=inputs=2:normalize=0,loudnorm=I=-18:TP=-1.5:LRA=11,aresample=44100,alimiter=limit=0.7:level=false[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(L.FPS), "-i", "-", "-i", mw, "-i", sw, "-filter_complex", filt, "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
