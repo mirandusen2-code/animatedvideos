@@ -70,4 +70,12 @@ on-screen title, fact and "why" line.
 - Source: `scene.py` (Blender), `pose.py`, `levels.py`, `post.py` (overlay + sound + encode), `render_all.sh`.
 
 ## QA
-See the QA section at the end of this file (filled in after the full build).
+- 1280x720, 30 fps, 9044 frames, 5:01.5; H.264 (crf 17) + AAC 192k; loudness -13.8 LUFS integrated, true peak -0.8 dBFS.
+- 5949 unique Cycles renders, all present and readable; no black frames (blackdetect).
+- Whole video checked on contact sheets every 4 s (76 frames): every level, the level cross-fades, the counter,
+  ladder, size label and the end card. Text stays readable when a box or a falling half passes behind it (glow halo).
+- Built in 15 parallel segments of 600 frames: frame difference at every seam is within the normal range of its
+  neighbours (no jump, no repeated or dropped frame); the largest frame-to-frame changes are the cut-off halves
+  falling away, as in the reference.
+- Frame 0 shows the figure, the title and the first fact; every cut has its whoosh + chop; level changes get a hit.
+- Known minor points: faint speckle on the edges of the quark shells; the marrow cells read a little bright.
