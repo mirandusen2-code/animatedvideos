@@ -365,7 +365,7 @@ def lowpass(x, k):
     return np.convolve(x, np.ones(k) / k, mode="same")
 
 
-CUT_GAIN = 0.6          # user: the per-cut sounds 40 % quieter
+CUT_GAIN = 1.0          # per-cut sounds at full level
 SFX_NORM = 0.7172       # fixed sfx scale (the peak before CUT_GAIN), so turning cuts down never lifts the rest
 
 
@@ -513,7 +513,7 @@ def main():
     mw, sw = out + ".music.wav", out + ".sfx.wav"
     write_wav(mw, music / (np.abs(music).max() + 1e-9) * 0.8)
     write_wav(sw, sfx / SFX_NORM * 0.9)
-    filt = ("[1:a]volume=0.09,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
+    filt = ("[1:a]volume=0.027,aecho=0.8:0.7:60|180:0.25|0.15[mu];"
             "[2:a]aecho=0.8:0.5:40:0.12[fx];"
             "[mu][fx]amix=inputs=2:normalize=0,volume=10.2dB,aresample=44100,alimiter=limit=0.7:level=false[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
