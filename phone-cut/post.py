@@ -296,7 +296,7 @@ def end_card(t, last_img):
     for s_, f_, dy in ((s1, f, 0), (s2, fs, -26), (s3, f, 0)):
         d.text((x, 335 + dy), s_, font=f_, fill=(255, 190, 70, int(255 * al)), anchor="ls")
         x += f_.getlength(s_)
-    text(d, (W / 2, 372), "smaller than anything we have ever measured", 22, "SemiBold", (200, 204, 220),
+    text(d, (W / 2, 372), "the last slice. The quark inside is smaller still.", 22, "SemiBold", (200, 204, 220),
          anchor="mm", alpha=al)
     a2 = ease((u - 1.6) / 0.6)
     text(d, (W / 2, 450), f"{L.NCUTS} CUTS", 40, "Black", WHITE, anchor="mm", alpha=a2)

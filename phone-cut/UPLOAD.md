@@ -66,4 +66,9 @@ At which cut did your phone stop being a phone? 📱🔪
 - Source: `scene.py` (Blender), `pose.py`, `levels.py`, `post.py` (overlay + sound + encode), `render_all.sh`.
 
 ## QA
-(filled in after the build)
+- 4131 frames, 1280x720, 30 fps, 2:17.7, H.264 crf 17 + AAC 192 kb/s; 2185 unique Cycles renders (8 spp + OIDN, no motion blur, no upscaling).
+- Contact sheets every 2.5 s checked, every chapter: content visible at every level, no clipping holes, no black floor blots.
+- Loudness -16.8 LUFS integrated, true peak -2.0 dBFS; every cut has a slice + thump.
+- blackdetect: no black frames. Segment seams (every 600 frames): no jumps or repeated frames.
+- End card fixed: the number is the size of the last slice; the quark inside is smaller still (no measured quark size exists).
+- Known trade-off: "Almost empty space" (1:34-1:50) is deliberately a cube of faint electron haze, the point of the chapter.
