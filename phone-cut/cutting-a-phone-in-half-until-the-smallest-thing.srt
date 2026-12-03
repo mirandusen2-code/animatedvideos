@@ -1,0 +1,293 @@
+1
+00:00:00,000 --> 00:00:01,323
+A Smartphone
+
+2
+00:00:01,373 --> 00:00:02,696
+About 6 inches of glass, metal and chips
+
+3
+00:00:02,746 --> 00:00:04,069
+Millions of times faster than Apollo 11's computer
+
+4
+00:00:04,119 --> 00:00:05,442
+Everything it does happens in parts too small to see.
+
+5
+00:00:05,492 --> 00:00:06,965
+Inside The Phone
+
+6
+00:00:07,015 --> 00:00:08,488
+Most of the space is battery
+
+7
+00:00:08,538 --> 00:00:10,011
+The brain sits on a board smaller than a card
+
+8
+00:00:10,061 --> 00:00:11,534
+A battery stores energy in thin layers packed tight.
+
+9
+00:00:11,584 --> 00:00:13,057
+The Logic Board
+
+10
+00:00:13,107 --> 00:00:14,580
+Hundreds of parts packed on both sides
+
+11
+00:00:14,630 --> 00:00:16,103
+Some are smaller than a grain of sand
+
+12
+00:00:16,153 --> 00:00:17,626
+Tiny capacitors smooth the power so the chips don't glitch.
+
+13
+00:00:17,676 --> 00:00:19,149
+The Main Chip
+
+14
+00:00:19,199 --> 00:00:20,672
+Memory is stacked right on top
+
+15
+00:00:20,722 --> 00:00:22,195
+Hundreds of solder balls connect it
+
+16
+00:00:22,245 --> 00:00:23,718
+Short wires make signals faster and save power.
+
+17
+00:00:23,768 --> 00:00:25,241
+The Silicon Die
+
+18
+00:00:25,291 --> 00:00:26,764
+Over 15 billion transistors
+
+19
+00:00:26,814 --> 00:00:28,287
+A slice of almost perfectly pure silicon
+
+20
+00:00:28,337 --> 00:00:29,810
+Pure silicon lets tiny switches control the current exactly.
+
+21
+00:00:29,860 --> 00:00:31,333
+A Cpu Core
+
+22
+00:00:31,383 --> 00:00:32,856
+Billions of steps every second
+
+23
+00:00:32,906 --> 00:00:34,379
+Fast memory blocks sit right beside it
+
+24
+00:00:34,429 --> 00:00:35,902
+Keeping data close is what makes it fast.
+
+25
+00:00:35,952 --> 00:00:37,937
+15 Layers Of Copper
+
+26
+00:00:37,987 --> 00:00:39,971
+Over 15 layers of wiring above the switches
+
+27
+00:00:40,021 --> 00:00:42,006
+Thick on top, thinner and thinner below
+
+28
+00:00:42,056 --> 00:00:44,040
+Wires cross in separate layers, so they never touch.
+
+29
+00:00:44,090 --> 00:00:46,075
+The Finest Wires
+
+30
+00:00:46,125 --> 00:00:48,109
+Fewer than 100 atoms wide
+
+31
+00:00:48,159 --> 00:00:50,144
+Thousands of times thinner than a hair
+
+32
+00:00:50,194 --> 00:00:52,178
+Thinner wires let more transistors fit in the same space.
+
+33
+00:00:52,228 --> 00:00:53,701
+Transistors
+
+34
+00:00:53,751 --> 00:00:55,224
+Rows of tiny switches, side by side
+
+35
+00:00:55,274 --> 00:00:56,747
+Each flips billions of times a second
+
+36
+00:00:56,797 --> 00:00:58,270
+On and off is all a computer needs: 1 and 0.
+
+37
+00:00:58,320 --> 00:00:59,793
+One Transistor
+
+38
+00:00:59,843 --> 00:01:01,316
+Current flows through a thin silicon fin
+
+39
+00:01:01,366 --> 00:01:02,839
+The gate wraps around it on three sides
+
+40
+00:01:02,889 --> 00:01:04,362
+The gate's voltage opens or closes the path.
+
+41
+00:01:04,412 --> 00:01:05,885
+The Gate
+
+42
+00:01:05,935 --> 00:01:07,408
+Its insulator is only a few atoms thick
+
+43
+00:01:07,458 --> 00:01:08,931
+Thinner than the wall of a cell
+
+44
+00:01:08,981 --> 00:01:10,454
+A thinner insulator gives the gate a stronger grip.
+
+45
+00:01:10,504 --> 00:01:13,000
+A Silicon Crystal
+
+46
+00:01:13,050 --> 00:01:15,546
+Atoms in a perfect repeating pattern
+
+47
+00:01:15,596 --> 00:01:18,092
+Every atom holds 4 neighbours
+
+48
+00:01:18,142 --> 00:01:20,638
+A perfect pattern lets electrons move in a predictable way.
+
+49
+00:01:20,688 --> 00:01:22,673
+One Silicon Atom
+
+50
+00:01:22,723 --> 00:01:24,707
+14 electrons in 3 shells
+
+51
+00:01:24,757 --> 00:01:26,742
+The 4 outer ones make all the bonds
+
+52
+00:01:26,792 --> 00:01:28,776
+Those 4 bonds are why silicon forms crystals.
+
+53
+00:01:28,826 --> 00:01:30,299
+The Inner Shells
+
+54
+00:01:30,349 --> 00:01:31,822
+2 electrons pulled in very close
+
+55
+00:01:31,872 --> 00:01:33,345
+The nucleus is still 10,000 times smaller
+
+56
+00:01:33,395 --> 00:01:34,868
+The nucleus pulls the inner electrons hardest.
+
+57
+00:01:34,918 --> 00:01:38,804
+Almost Empty Space
+
+58
+00:01:38,854 --> 00:01:42,739
+Nothing but faint electron haze
+
+59
+00:01:42,789 --> 00:01:46,675
+An atom is 99.9999999999% empty
+
+60
+00:01:46,725 --> 00:01:50,610
+Matter feels solid because electrons repel each other.
+
+61
+00:01:50,660 --> 00:01:52,133
+The Nucleus
+
+62
+00:01:52,183 --> 00:01:53,656
+14 protons and 14 neutrons
+
+63
+00:01:53,706 --> 00:01:55,179
+99.97% of the atom's mass
+
+64
+00:01:55,229 --> 00:01:56,702
+The strong force holds them together, beating the protons' push.
+
+65
+00:01:56,752 --> 00:01:58,225
+One Proton
+
+66
+00:01:58,275 --> 00:01:59,748
+Two up quarks and one down quark
+
+67
+00:01:59,798 --> 00:02:01,271
+Most of its mass is energy, not quarks
+
+68
+00:02:01,321 --> 00:02:02,794
+E = mc²: the energy of the gluons becomes mass.
+
+69
+00:02:02,844 --> 00:02:04,757
+A Quark
+
+70
+00:02:04,807 --> 00:02:06,719
+No one has measured any size
+
+71
+00:02:06,769 --> 00:02:08,682
+If it has one, it's under 1/1,000 of a proton
+
+72
+00:02:08,732 --> 00:02:10,644
+This is the smallest thing we know of.
+
+73
+00:02:11,194 --> 00:02:17,694
+The bottom: a quark, smaller than anything we have ever measured.
+150 cuts from the phone in your hand.
+

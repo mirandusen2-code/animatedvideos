@@ -57,7 +57,7 @@ At which cut did your phone stop being a phone? 📱🔪
 |---|---|---|
 | `thumb1.jpg` | I CUT A PHONE IN HALF 150 TIMES | **Recommended** |
 | `thumb2.jpg` | 60 CUTS LATER: ONE TRANSISTOR | The "how small already?" angle |
-| `thumb3.jpg` | WHAT'S INSIDE YOUR CHIP? | Curiosity angle, the silicon die |
+| `thumb3.jpg` | WHAT'S INSIDE YOUR CHIP? | Curiosity angle, the copper wiring inside the chip |
 
 ## Files
 - `cutting-a-phone-in-half-until-the-smallest-thing.mp4`: the video.
