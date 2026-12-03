@@ -432,7 +432,7 @@ def ell_vf(c, r, sph=None):
     return v * np.array(r) + np.array(c), f
 
 
-def tex_emit(name, stops, strength, unit, nscale, glow_edge=None, alpha=1.0, mask=None):
+def tex_emit(name, stops, strength, unit, nscale, glow_edge=None, alpha=1.0, mask=None, cap=None):
     """Emission coloured by 3D noise (feature size 1/nscale metres; the mesh is in level units of `unit` metres).
     glow_edge: fade toward the silhouette like glow(); mask: (scale, lo, hi) noise-shaped holes (steam puffs)."""
     m, nt, out = new_mat(name)
@@ -460,7 +460,7 @@ def tex_emit(name, stops, strength, unit, nscale, glow_edge=None, alpha=1.0, mas
         nt.links.new(shader, mx.inputs[2])
         shader = mx.outputs[0]
     nt.links.new(shader, out.inputs[0])
-    return clip_wrap(m)
+    return clip_wrap(m, cap, 1.3) if cap is not None else clip_wrap(m)
 
 
 RMAT = {}
@@ -491,15 +491,17 @@ def rocket_mats():
         "duct": S("Duct", (0.05, 0.05, 0.05), 0.5, cap=(0.22, 0.22, 0.23)),
         "injector": S("Injector", (0.66, 0.66, 0.69), 0.3, cap=(0.78, 0.78, 0.80), metal=1.0),
         "orifice": S("Orifice", (0.03, 0.03, 0.035), 0.5, cap=(0.10, 0.10, 0.11)),
-        "copper": S("Copper", (0.86, 0.44, 0.24), 0.3, cap=(0.96, 0.56, 0.32), metal=1.0, cap_emit=0.35),
-        "jacket": S("Jacket", (0.48, 0.50, 0.55), 0.35, cap=(0.66, 0.68, 0.73), metal=1.0),
+        "copper": S("Copper", (0.86, 0.44, 0.24), 0.45, cap=(0.82, 0.36, 0.17), metal=1.0, cap_emit=0.30),
+        "jacket": S("Jacket", (0.48, 0.50, 0.55), 0.35, cap=(0.40, 0.43, 0.50), metal=1.0),
         "nozzle": S("Nozzle", (0.20, 0.18, 0.24), 0.35, cap=(0.46, 0.42, 0.48), metal=0.8),
-        "fuel": S("KeroChannel", (0.96, 0.62, 0.14), 0.2, cap=(1.0, 0.72, 0.22), coat=0.5, cap_emit=0.55),
+        "fuel": S("KeroChannel", (0.80, 0.52, 0.10), 0.2, cap=(0.85, 0.52, 0.05), coat=0.5, cap_emit=0.25),
     })
 
 
 FIRE_STOPS = [(0.30, (1.0, 0.28, 0.03)), (0.50, (1.0, 0.55, 0.12)), (0.66, (1.0, 0.82, 0.40)),
               (0.80, (1.0, 0.96, 0.85))]
+FLAME_STOPS = [(0.32, (0.85, 0.10, 0.02)), (0.48, (1.0, 0.30, 0.04)), (0.62, (1.0, 0.55, 0.10)),
+               (0.78, (1.0, 0.82, 0.40))]
 _TEX = {}
 
 
@@ -510,27 +512,31 @@ def chain_mat(mk, key, unit):
     k = (mk, key)
     if k not in _TEX:
         if mk == "flame":
-            _TEX[k] = tex_emit(f"Flame_{key}", FIRE_STOPS, 7.0, unit, 9.0)
+            _TEX[k] = tex_emit(f"Flame_{key}", FLAME_STOPS, 1.4, unit, 9.0)
         elif mk == "jet_core":
-            _TEX[k] = tex_emit(f"JetCore_{key}", [(0.3, (1.0, 0.85, 0.55)), (0.7, (1.0, 0.98, 0.92))], 14.0, unit,
+            _TEX[k] = tex_emit(f"JetCore_{key}", [(0.3, (1.0, 0.85, 0.55)), (0.7, (1.0, 0.98, 0.92))], 3.0, unit,
                                3.0, glow_edge=0.8)
         elif mk == "jet":
-            _TEX[k] = tex_emit(f"Jet_{key}", FIRE_STOPS, 6.0, unit, 2.5, glow_edge=1.6, alpha=0.95)
+            _TEX[k] = tex_emit(f"Jet_{key}", FIRE_STOPS, 1.6, unit, 2.5, glow_edge=1.6, alpha=0.95)
         elif mk == "column":
-            _TEX[k] = tex_emit(f"Column_{key}", FIRE_STOPS, 5.0, unit, 0.9, glow_edge=1.8, alpha=0.9)
+            _TEX[k] = tex_emit(f"Column_{key}", FIRE_STOPS, 1.7, unit, 0.9, glow_edge=1.6, alpha=0.9)
         elif mk == "trench_fire":
-            _TEX[k] = tex_emit(f"TFire_{key}", FIRE_STOPS, 4.5, unit, 0.6, glow_edge=1.8, alpha=0.9)
+            _TEX[k] = tex_emit(f"TFire_{key}", FIRE_STOPS, 2.2, unit, 0.6, glow_edge=1.1, alpha=1.0)
         elif mk == "trench_core":
-            _TEX[k] = tex_emit(f"TCore_{key}", [(0.3, (1.0, 0.70, 0.30)), (0.7, (1.0, 0.95, 0.80))], 8.0, unit, 0.8,
+            _TEX[k] = tex_emit(f"TCore_{key}", [(0.3, (1.0, 0.70, 0.30)), (0.7, (1.0, 0.95, 0.80))], 2.4, unit, 0.8,
                                glow_edge=1.0)
+        elif mk == "steam_hot":
+            _TEX[k] = tex_emit(f"SteamHot_{key}", [(0.3, (0.75, 0.38, 0.18)), (0.6, (1.0, 0.62, 0.32)),
+                                                   (0.85, (1.0, 0.85, 0.55))], 1.4, unit, 0.35, glow_edge=1.2,
+                               alpha=0.8, mask=(0.25, 0.35, 0.6))
         elif mk == "steam":
             _TEX[k] = tex_emit(f"Steam_{key}", [(0.3, (0.55, 0.52, 0.55)), (0.6, (0.92, 0.85, 0.80)),
-                                                (0.85, (1.0, 0.80, 0.60))], 1.1, unit, 0.35, glow_edge=1.2,
+                                                (0.85, (1.0, 0.80, 0.60))], 1.25, unit, 0.35, glow_edge=1.2,
                                alpha=0.75, mask=(0.25, 0.35, 0.6))
     return _TEX[k]
 
 
-GLOW_KEYS = ("jet_core", "jet", "column", "trench_fire", "trench_core", "steam")
+GLOW_KEYS = ("jet_core", "jet", "column", "trench_fire", "trench_core", "steam", "steam_hot")
 
 
 def build_chain(key):
@@ -939,7 +945,7 @@ def field_mat(key):
             nt.links.new(g.comb(shade, shade, shade), mul.inputs[7])
             colr = mul.outputs[2]
         emit = colr
-        estr = 0.22
+        estr = 0.08
     else:
         # scale-free levels: octaves blended by the zoom inside the current anchor box (zf = log2 zoom), so the
         # pattern keeps the same on-screen size however deep the box goes
@@ -1163,7 +1169,7 @@ def light(name, loc, target, energy, size, color):
     return o
 
 
-LIGHTS = [light("Key", (-2.8, -2.6, 4.6), (0, 0, 0.4), 850.0, 2.5, (1.0, 0.97, 0.93)),
+LIGHTS = [light("Key", (-2.8, -2.6, 4.6), (0, 0, 0.4), float(os.environ.get("KEY_E", "350")), 2.5, (1.0, 0.97, 0.93)),
           light("Fill", (4.0, -2.0, 2.5), (0, 0, 0.4), 140.0, 4.0, (0.92, 0.95, 1.0)),
           light("Rim", (1.5, 5.0, 3.5), (0, 0, 0.4), 320.0, 3.0, (1.0, 1.0, 1.0))]
 
@@ -1215,12 +1221,12 @@ FIRE_LIGHT = bpy.data.objects.new("FireLight", _fd)
 col.objects.link(FIRE_LIGHT)
 FIRE_LIGHT.light_linking.receiver_collection = NOT_FLOOR
 FIRE_W = np.array((WLD.AX[0], WLD.AX[1], WLD.Z_T - 1.77 - 1.3)) / L.S0      # world point (starting-box units)
-FIRE_E = float(os.environ.get("FIRE_E", "60"))
+FIRE_E = float(os.environ.get("FIRE_E", "2.0"))
 world = bpy.data.worlds.new("W")
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs[0].default_value = (0.92, 0.92, 0.96, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.30
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.05, 0.06, 0.10, 1)
+world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
 cam_d = bpy.data.cameras.new("Cam")
 cam_d.lens = 50
@@ -1298,7 +1304,7 @@ def place_part(part, key, kind, bx, li):
             qf = (FIRE_W - np.array(w_c)) / w_s
             FIRE_LIGHT.hide_render = False
             FIRE_LIGHT.location = tuple(c + (qf - rel) * z)
-            FIRE_LIGHT.data.energy = FIRE_E * (z * w_s) ** 2
+            FIRE_LIGHT.data.energy = FIRE_E * (z / w_s) ** 2
         if key in PROXY_KEYS:
             sh = SHADOW[part]
             sh.hide_render = False

@@ -537,25 +537,26 @@ def plume_parts():
                                                    for s in np.linspace(0, 1, 16)] + [(0.0, FLOOR + 1.0)], 48, ax))
     # fire running out of the trench (+x) and lifting as it leaves the pad
     path = [(ax[0], ax[1], FLOOR + 2.6), (ax[0] + 3.0, ax[1], FLOOR + 2.3), (ax[0] + 7.0, ax[1], FLOOR + 2.3),
-            (ax[0] + 11.0, ax[1], FLOOR + 2.6), (ax[0] + 14.0, ax[1], FLOOR + 3.6), (ax[0] + 17.0, ax[1], FLOOR + 5.5)]
+            (ax[0] + 11.0, ax[1], FLOOR + 2.6), (ax[0] + 15.0, ax[1], FLOOR + 3.8), (ax[0] + 19.0, ax[1], FLOOR + 6.5),
+            (ax[0] + 23.0, ax[1], FLOOR + 10.5)]
     pts, rad = [], []
     for i in range(len(path) - 1):
         for s in np.linspace(0, 1, 8)[:-1]:
             pts.append(np.array(path[i]) + (np.array(path[i + 1]) - np.array(path[i])) * s)
     pts.append(np.array(path[-1]))
     n = len(pts)
-    rad = [1.4 + 1.6 * (k / (n - 1)) ** 1.3 for k in range(n)]
+    rad = [1.6 + 4.4 * (k / (n - 1)) ** 1.3 for k in range(n)]
     add("trench_fire", tube_vf(pts, rad, 32))
     add("trench_core", tube_vf(pts[:n - 10], [r * 0.5 for r in rad[:n - 10]], 24))
     # steam: a cloud of round puffs rising beyond the pad
     g = np.random.default_rng(7)
-    for k in range(46):
+    for k in range(110):
         u = g.uniform(0, 1)
-        x = ax[0] + 14.0 + 16.0 * u + g.normal(0, 1.2)
-        y = ax[1] + g.normal(0, 2.0 + 4.0 * u)
-        z = FLOOR + 4.0 + 13.0 * u ** 1.4 + g.normal(0, 1.2)
-        r = 2.0 + 3.2 * u + g.uniform(0, 1.0)
-        add("steam", ell_vf((x, y, z), (r, r * 0.9, r * 0.85), 24, 12))
+        x = ax[0] + 21.0 + 16.0 * u + g.normal(0, 1.2)
+        y = ax[1] + g.normal(0, 3.0 + 7.0 * u)
+        z = FLOOR + 6.0 + 26.0 * u ** 1.2 + g.normal(0, 2.0)
+        r = 3.0 + 6.5 * u + g.uniform(0, 2.0)
+        add("steam_hot" if u < 0.45 else "steam", ell_vf((x, y, z), (r, r * 0.9, r * 0.85), 24, 12))
     return parts
 
 if __name__ == "__main__":
