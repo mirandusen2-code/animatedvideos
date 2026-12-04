@@ -1,0 +1,309 @@
+1
+00:00:00,000 --> 00:00:01,223
+A Rocket, Engines Firing
+
+2
+00:00:01,273 --> 00:00:02,496
+A static fire: full power, held down by clamps
+
+3
+00:00:02,546 --> 00:00:03,769
+About 70 m tall, over 90% of it propellant
+
+4
+00:00:03,819 --> 00:00:05,042
+Testing on the ground catches problems before launch day.
+
+5
+00:00:05,092 --> 00:00:06,565
+The Booster
+
+6
+00:00:06,615 --> 00:00:08,088
+Two giant tanks: kerosene and liquid oxygen
+
+7
+00:00:08,138 --> 00:00:09,611
+The oxygen is colder than -180 °C
+
+8
+00:00:09,661 --> 00:00:11,134
+Chilled to a liquid, oxygen packs into a much smaller tank.
+
+9
+00:00:11,184 --> 00:00:12,146
+Nine Engines
+
+10
+00:00:12,196 --> 00:00:13,157
+Together: about 7,600 kN of thrust
+
+11
+00:00:13,207 --> 00:00:14,169
+They burn over 2 tonnes of propellant a second
+
+12
+00:00:14,219 --> 00:00:15,180
+With nine, the rocket can still fly if one engine fails.
+
+13
+00:00:15,230 --> 00:00:16,192
+One Engine
+
+14
+00:00:16,242 --> 00:00:17,203
+Its turbopump spins 36,000 times a minute
+
+15
+00:00:17,253 --> 00:00:18,214
+The bell-shaped nozzle is open at the bottom
+
+16
+00:00:18,264 --> 00:00:19,226
+The pump forces fuel in at high pressure: more thrust from a small engine.
+
+17
+00:00:19,276 --> 00:00:20,749
+The Combustion Chamber
+
+18
+00:00:20,799 --> 00:00:22,272
+Kerosene and oxygen burn at over 3,000 °C
+
+19
+00:00:22,322 --> 00:00:23,795
+Pressure: about 100 times the air around you
+
+20
+00:00:23,845 --> 00:00:25,318
+That's hot enough to melt the chamber's own metal.
+
+21
+00:00:25,368 --> 00:00:26,841
+The Throat
+
+22
+00:00:26,891 --> 00:00:28,364
+The narrowest point: the gas hits the speed of sound
+
+23
+00:00:28,414 --> 00:00:29,887
+It leaves the nozzle at about 10,000 km/h
+
+24
+00:00:29,937 --> 00:00:31,410
+Squeezing the gas through a narrow neck makes it race out faster.
+
+25
+00:00:31,460 --> 00:00:33,444
+The Cooled Wall
+
+26
+00:00:33,494 --> 00:00:35,479
+Hundreds of tiny channels inside the wall
+
+27
+00:00:35,529 --> 00:00:37,514
+The fuel flows through them before it burns
+
+28
+00:00:37,564 --> 00:00:39,548
+The cold fuel carries the heat away, so the wall survives.
+
+29
+00:00:39,598 --> 00:00:42,094
+One Cooling Channel
+
+30
+00:00:42,144 --> 00:00:44,640
+About 1 mm wide, full of rushing kerosene
+
+31
+00:00:44,690 --> 00:00:47,186
+A copper wall thinner than a coin holds off the flame
+
+32
+00:00:47,236 --> 00:00:49,732
+Copper moves heat faster than almost any other metal.
+
+33
+00:00:49,782 --> 00:00:51,767
+Copper Grains
+
+34
+00:00:51,817 --> 00:00:53,801
+The copper is a mosaic of tiny crystals
+
+35
+00:00:53,851 --> 00:00:55,836
+Each colour: crystals pointing a different way
+
+36
+00:00:55,886 --> 00:00:57,870
+Many small grains make the metal tough instead of brittle.
+
+37
+00:00:57,920 --> 00:01:00,416
+Inside One Grain
+
+38
+00:01:00,466 --> 00:01:02,962
+Every firing heats and cools the wall
+
+39
+00:01:03,012 --> 00:01:05,508
+That builds up tangles inside the crystal
+
+40
+00:01:05,558 --> 00:01:08,054
+This slow wear is why engines are inspected between flights.
+
+41
+00:01:08,104 --> 00:01:10,600
+Dislocations
+
+42
+00:01:10,650 --> 00:01:13,146
+Lines where rows of atoms are out of step
+
+43
+00:01:13,196 --> 00:01:15,692
+Bending copper moves billions of them
+
+44
+00:01:15,742 --> 00:01:18,238
+They slide easily, which is why copper bends instead of shattering.
+
+45
+00:01:18,288 --> 00:01:21,807
+Chromium Clusters
+
+46
+00:01:21,857 --> 00:01:25,376
+A pinch of chromium in the copper
+
+47
+00:01:25,426 --> 00:01:28,945
+It gathers in clusters a few nm wide
+
+48
+00:01:28,995 --> 00:01:32,514
+They pin the dislocations, so the hot copper stays strong.
+
+49
+00:01:32,564 --> 00:01:34,549
+A Copper Crystal
+
+50
+00:01:34,599 --> 00:01:36,583
+Atoms stacked like oranges at a market
+
+51
+00:01:36,633 --> 00:01:38,618
+Each atom touches 12 neighbours
+
+52
+00:01:38,668 --> 00:01:40,652
+A sea of free electrons flows between them, carrying the heat.
+
+53
+00:01:40,702 --> 00:01:42,687
+One Copper Atom
+
+54
+00:01:42,737 --> 00:01:44,721
+29 electrons around a tiny nucleus
+
+55
+00:01:44,771 --> 00:01:46,756
+Its outermost electron roams free in the metal
+
+56
+00:01:46,806 --> 00:01:48,790
+That roaming electron is why copper conducts so well.
+
+57
+00:01:48,840 --> 00:01:50,313
+The Inner Shells
+
+58
+00:01:50,363 --> 00:01:51,836
+28 electrons packed in close
+
+59
+00:01:51,886 --> 00:01:53,359
+The nucleus is still thousands of times smaller
+
+60
+00:01:53,409 --> 00:01:54,882
+The 29 protons pull the inner electrons in hard.
+
+61
+00:01:54,932 --> 00:01:57,933
+Almost Empty Space
+
+62
+00:01:57,983 --> 00:02:00,983
+Nothing but faint electron haze
+
+63
+00:02:01,033 --> 00:02:04,034
+An atom is 99.9999999999% empty
+
+64
+00:02:04,084 --> 00:02:07,084
+Matter feels solid because electrons repel each other.
+
+65
+00:02:07,134 --> 00:02:08,607
+The Nucleus
+
+66
+00:02:08,657 --> 00:02:10,130
+29 protons and 34 neutrons
+
+67
+00:02:10,180 --> 00:02:11,653
+99.97% of the atom's mass
+
+68
+00:02:11,703 --> 00:02:13,176
+The strong force holds them together, beating the protons' push.
+
+69
+00:02:13,226 --> 00:02:14,699
+One Proton
+
+70
+00:02:14,749 --> 00:02:16,222
+Two up quarks and one down quark
+
+71
+00:02:16,272 --> 00:02:17,745
+Most of its mass is energy, not quarks
+
+72
+00:02:17,795 --> 00:02:19,268
+E = mc²: the energy of the gluons becomes mass.
+
+73
+00:02:19,318 --> 00:02:21,231
+A Quark
+
+74
+00:02:21,281 --> 00:02:23,193
+No one has measured any size
+
+75
+00:02:23,243 --> 00:02:25,156
+If it has one, it's under 1/1,000 of a proton
+
+76
+00:02:25,206 --> 00:02:27,118
+This is the smallest thing we know of.
+
+77
+00:02:27,668 --> 00:02:34,168
+The bottom: a quark, smaller than anything we have ever measured.
+177 cuts from a rocket firing on its pad.
+
