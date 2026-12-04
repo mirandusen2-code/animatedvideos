@@ -840,6 +840,20 @@ for _key in ("booster", "engines", "engine", "chamber", "throat", "wall", "chann
         _m = 0.02 * _d.max()
         STAGE[(_key, _c)] = cull_coll(CONTENT[_key], _cen - _d / 2 - _m, _cen + _d / 2 + _m, f"S_{_key}_{_c}")
 
+# The last channel boxes lie wholly inside the copper hot wall. A clipped mesh only shows surfaces inside the box,
+# and the wall's surfaces are all outside it, so those boxes would render empty. Fill the copper part of each such
+# box with a solid copper block (slightly inset so its faces stay inside the clip box).
+_wc, _ws = P.ORIGIN["channel"]
+_x_gas = ((WLD.ENG_C[0] - WLD.R_T - 2e-6) / L.S0 - _wc[0]) / _ws     # just inside the copper, short of the hot gas
+_li = L.KEYS.index("channel")
+for _c in range(48, L.LEVELS[_li + 1][1] + 1):
+    _cen = np.array(P.CEN[(_li, _c)])
+    _d = np.array(P.level_dims(_c, _li))
+    _lo, _hi = _cen - _d / 2 * 0.998, _cen + _d / 2 * 0.998
+    _hi[0] = min(_hi[0], _x_gas)
+    _v, _f = box_vf(_lo, _hi)
+    mesh(f"CuFill_{_c}", _v, _f, RMAT["copper"], STAGE[("channel", _c)], smooth=False)
+
 # two instancers per mesh level: the kept part and the part that slides away
 INST = {}
 for key, cl in CONTENT.items():
