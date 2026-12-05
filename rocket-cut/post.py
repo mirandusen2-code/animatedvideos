@@ -519,7 +519,7 @@ def main():
     pk = max(np.abs(music + sfx).max(), 1e-9)                           # one common scale keeps the balance
     write_wav(mw, music / pk * 0.45)
     write_wav(sw, sfx / pk * 0.45)
-    gain_db = float(os.environ.get("MIX_GAIN_DB", "5.2"))
+    gain_db = float(os.environ.get("MIX_GAIN_DB", "6.8"))
     filt = (f"[1:a][2:a]amix=inputs=2:normalize=0,volume={gain_db}dB,"
             "alimiter=limit=0.75:level=false:attack=5:release=80,aresample=44100[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",

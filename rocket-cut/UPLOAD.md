@@ -22,7 +22,17 @@ Every cut is a clean cross-section of a stylised 3D rocket: no real brand or mod
 (orientation map colours) and cluster sizes are drawn to scale where possible and simplified where needed.
 
 Chapters:
-(filled in after the build)
+0:00 A rocket on the pad, engines firing
+0:11 Nine engines, then one
+0:25 The throat and the cooled wall
+0:39 One cooling channel
+0:49 Copper grains
+1:08 Dislocations
+1:18 Chromium clusters
+1:32 A copper crystal, one copper atom
+1:48 Inner shells and almost empty space
+2:07 The nucleus and a proton
+2:19 A quark
 
 Sources: public specifications of current kerosene/oxygen medium-lift rockets (height ~70 m, nine engines,
 ~7,600 kN sea-level thrust, ~97 bar chamber pressure, turbopump ~36,000 rpm); NASA Glenn and NASA technical reports
@@ -42,7 +52,11 @@ mindblown 3d
 At which cut did you stop recognising the rocket? 🚀🔪
 
 ## Thumbnails (1280×720, made by `thumbnails.py` from the clean 3D render, no upscaling)
-(filled in after the build)
+| file | frame | picture | text |
+|---|---|---|---|
+| `thumb1.jpg` (recommended) | 457 (0:15) | the nine engines cut open, flames inside the nozzles | I CUT A ROCKET IN HALF 177 TIMES |
+| `thumb2.jpg` | 558 (0:19) | one engine in cross-section: turbopump, chamber, nozzle, flame | WHAT'S INSIDE A ROCKET ENGINE? |
+| `thumb3.jpg` | 862 (0:29) | the flame running along the thin wall at the throat | THE FLAME IS 3,000 °C. THE WALL SURVIVES. |
 
 ## Files
 - `cutting-a-firing-rocket-in-half-until-the-smallest-thing.mp4`: the video.
@@ -52,4 +66,15 @@ At which cut did you stop recognising the rocket? 🚀🔪
   encode), `render_all.sh`.
 
 ## QA
-(filled in after the build)
+- Every unique pose (2,531 renders, 1280×720, Cycles 8 spp + denoiser, no motion blur, no upscaling) was checked on
+  contact sheets per level and at every cut phase; the whole film was checked on a sheet with one frame every 2.5 s.
+- Found and fixed: at cuts 48–51 the box lies wholly inside the 0.9 mm copper hot wall, and the clipped mesh rendered
+  as an empty box. Those boxes now hold a solid copper block; the 48 affected frames were rendered again and checked.
+- Video: H.264, 4,625 frames, 30 fps, 2:34.2. No black frames (blackdetect). Segment seams at every 600 frames show
+  no jump beyond the normal motion.
+- Sound: a slice + thump on every cut, an engine-roar bed under the fire chapters, pads. Integrated loudness
+  -16.6 LUFS, true peak -2.2 dBFS, LRA 5.0 LU.
+- Subtitles: 77 cues, matching every on-screen title, fact and WHY line.
+- Known limits: in the first frame the rocket is small in its 80 m box (the attention comes from the fire, steam
+  and the first cut 1 s in); at the wall and channel chapters the hot gas is a smooth glow because its texture is
+  much larger than the box.

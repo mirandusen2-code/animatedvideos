@@ -43,9 +43,9 @@ def make(frame, name, lines, accent, shift=SHIFT):
 
 
 INK = (250, 250, 255)
-make(int(1.05 * 30), "thumb1.jpg", [("I CUT A", 84, INK), ("ROCKET", 130, "A"), ("IN HALF", 84, INK),
-                                   ("177 TIMES", 96, "A")], (255, 140, 30))
-make(1300, "thumb2.jpg", [("WHAT'S", 84, INK), ("INSIDE A", 84, INK), ("ROCKET", 110, "A"), ("ENGINE?", 110, "A")],
+make(457, "thumb1.jpg", [("I CUT A", 84, INK), ("ROCKET", 130, "A"), ("IN HALF", 84, INK),
+                                   ("177 TIMES", 96, "A")], (255, 140, 30), shift=310)
+make(558, "thumb2.jpg", [("WHAT'S", 84, INK), ("INSIDE A", 84, INK), ("ROCKET", 110, "A"), ("ENGINE?", 110, "A")],
      (255, 110, 40), shift=330)
-make(1600, "thumb3.jpg", [("THE FLAME", 84, INK), ("IS 3,000 °C.", 84, "A"), ("THE WALL", 84, INK),
+make(862, "thumb3.jpg", [("THE FLAME", 84, INK), ("IS 3,000 °C.", 84, "A"), ("THE WALL", 84, INK),
                           ("SURVIVES.", 96, "A")], (255, 170, 40), shift=330)
