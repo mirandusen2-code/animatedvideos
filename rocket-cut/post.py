@@ -391,12 +391,12 @@ def make_audio():
         buf[i:j, 1] += g * rgain * sig[k0:k0 + j - i] * 1.41
 
     def shk(d, seed):
-        """the blade passing: a short airy noise burst, bright but soft"""
-        r = np.random.default_rng(seed)
-        x = r.standard_normal(int(d * SR))
-        x = x - lowpass(x, 6)                                    # keep the air, drop the body
-        st = np.arange(len(x)) / SR
-        return x * np.minimum(1, st / 0.012) * np.exp(-st * 28)
+        """the blade passing: a short clean tone that sweeps down (no noise)"""
+        st = np.arange(int(d * SR)) / SR
+        f0 = 1500.0 + 150.0 * ((seed * 7) % 5)
+        fr = 350.0 + (f0 - 350.0) * np.exp(-st * 30)
+        ph = 2 * np.pi * np.cumsum(fr) / SR
+        return 0.6 * np.sin(ph) * np.minimum(1, st / 0.008) * np.exp(-st * 28)
 
     def sub(d, f0=62.0, f1=40.0):
         """the felt hit: a sine that glides down and decays over most of the gap to the next cut"""
@@ -422,33 +422,6 @@ def make_audio():
     for li, t0, t1 in L.HOLDS[1:]:
         add(sfx, t0, sub(1.6, 55, 36), 0.35)
     add(sfx, L.T_END_CARD, sub(4.0, 50, 30), 0.5)
-
-    # ---- the engines: a deep roar with crackle while fire is on screen (loudest outside the rocket, a muffled
-    # rumble inside the engine, gone once the cuts are inside the copper)
-    tt = np.arange(n) / SR
-    lvl = np.zeros(n)
-    fire = {"rocket": 1.0, "booster": 0.85, "engines": 0.9, "engine": 0.75, "chamber": 0.65, "throat": 0.55,
-            "wall": 0.40, "channel": 0.25}
-    for li, t0, t1 in L.HOLDS:
-        key = L.LEVELS[li][0]
-        t_end = L.HOLDS[li + 1][1] if li + 1 < len(L.HOLDS) else L.T_END_CARD
-        lvl[(tt >= t0) & (tt < t_end)] = fire.get(key, 0.0)
-    k = int(0.8 * SR)
-    lvl = np.convolve(lvl, np.ones(k) / k, mode="same")                  # smooth level changes
-    wn = rng.standard_normal(n)
-    brown = np.cumsum(wn)
-    brown -= np.convolve(brown, np.ones(4410) / 4410, mode="same")        # drop the DC drift (high-pass ~10 Hz)
-    roar = lowpass(brown, 30)
-    roar /= np.abs(roar).max() + 1e-9
-    hiss = wn - lowpass(wn, 3)
-    hiss = lowpass(hiss, 2)
-    crack = (rng.random(n) < 0.0009) * rng.standard_normal(n)
-    crack = np.convolve(crack, np.exp(-np.arange(300) / 40.0), mode="same")
-    flick = 1 + 0.25 * lowpass(rng.standard_normal(n), 2000) * 20
-    bed = (0.9 * roar + 0.05 * hiss + 0.35 * crack) * np.clip(flick, 0.5, 1.5)
-    bed *= lvl
-    sfx[:, 0] += 0.32 * bed
-    sfx[:, 1] += 0.32 * np.roll(bed, 220)
 
     # ---- music: sustained chords, the voicing climbs as the scale shrinks (smaller = higher)
     beat = 60 / 70
