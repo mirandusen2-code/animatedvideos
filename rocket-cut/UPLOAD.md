@@ -72,8 +72,8 @@ At which cut did you stop recognising the rocket? 🚀🔪
   as an empty box. Those boxes now hold a solid copper block; the 48 affected frames were rendered again and checked.
 - Video: H.264, 4,625 frames, 30 fps, 2:34.2. No black frames (blackdetect). Segment seams at every 600 frames show
   no jump beyond the normal motion.
-- Sound: a slice + thump on every cut, an engine-roar bed under the fire chapters, pads. Integrated loudness
-  -16.6 LUFS, true peak -2.2 dBFS, LRA 5.0 LU.
+- Sound: a clean tone + low thump on every cut and soft music pads, no noise anywhere. Integrated loudness
+  -16.0 LUFS, true peak -2.1 dBFS.
 - Subtitles: 77 cues, matching every on-screen title, fact and WHY line.
 - Known limits: in the first frame the rocket is small in its 80 m box (the attention comes from the fire, steam
   and the first cut 1 s in); at the wall and channel chapters the hot gas is a smooth glow because its texture is
