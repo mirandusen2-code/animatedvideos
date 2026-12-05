@@ -1071,6 +1071,7 @@ r.engine = "CYCLES"
 r.resolution_x, r.resolution_y = RES
 r.resolution_percentage = 100
 r.image_settings.file_format = "PNG"
+r.image_settings.compression = 90
 r.use_motion_blur = False
 r.use_persistent_data = True
 c = scene.cycles
