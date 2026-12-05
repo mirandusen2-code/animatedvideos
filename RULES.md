@@ -34,7 +34,7 @@ video is in brackets. Check them off in the video's `UPLOAD.md` QA section.
 
 ## Added after user feedback (diamond video)
 - [ ] Voice speed like the lightning video (atempo 1.08); never speed up further to fit a length: cut words instead. (user)
-- [ ] Sound follows the picture: every visible event (impact, spark, molecule, pencil stroke, light sweep) gets its own sound at its exact time, driven by the same event list in `timeline.py` as the scene; ambience beds follow the set on screen. (user, lightning video)
+- [ ] Sound follows the picture: every visible event (impact, spark, molecule, pencil stroke, light sweep) gets its own sound at its exact time, driven by the same event list in `timeline.py` as the scene. (user, lightning video) ~~Ambience beds follow the set on screen~~ REVOKED (user, rocket video: no rumble, no beds).
 
 ## Added after the diamond video
 - [ ] A glowing/burning hero keeps a saturated rim (clearly orange/red) with only the core near-white; check the hue at 180 × 320. (diamond: the hot gem read peach)
@@ -119,3 +119,15 @@ video is in brackets. Check them off in the video's `UPLOAD.md` QA section.
 ## Added after the train-wheels video
 - After the voice is final, preview every label at full size: chips clamped to the safe column can land on top of each other.
 - A label for a gap or contact point gets a leader line to the exact spot; a floating chip is ambiguous.
+
+## Added after user feedback (rocket-cut video)
+- [ ] **No noise in the sound, ever.** No white/brown/pink-noise beds, hiss, crackle or noise-burst whooshes, and no
+  continuous rumble or ambience bed. Event sounds are clean tones or clean recorded samples; music stays. Check: the
+  energy above 3 kHz outside the event hits is at least 40 dB below the mix. (user: "haal die ruis weg", "ik wil niet
+  schoon laag gerommel")
+
+## Added after the rocket-cut video
+- Frame 0 of a box-cut film: the hero fills the cube (not a thin needle); downscale frame 0 to 180 × 320 before the full render.
+- Box-cut chains: test in the pose script that every chain box contains a surface; a box wholly inside one solid renders empty.
+- Glass, glows and steam: check a 2× crop of one frame per level for alpha grain before the full render; denoise alpha in post if needed.
+- Emissive textures get detail at every level's scale and keep a saturated rim; never a flat clipped yellow.

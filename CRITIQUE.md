@@ -1,3 +1,45 @@
+# Critique of "I Cut a Firing Rocket in Half 177 Times" (run of CRITIQUE_PROMPT.md)
+
+Long-form box-cut video (2:34, no voice), so the Shorts-only checks (voice by frame 3, captions, loop) do not apply.
+
+**First-second test: FAIL.** Frame 0: a thin white rocket on its pad inside an 80 m glass box, a small fire glow and
+a steam cloud. The rocket is ~45 % of the frame height but only ~3 % of the width, it is not the brightest thing (the
+box edges and the steam are), and the fire is mostly hidden by the pad and the steam. At 180 × 320 it reads as
+"a box with a stick in it".
+
+| # | Axis | Score | Evidence |
+|---|---|---|---|
+| 1 | Hook | 4 | Frame 0 as above; the first real "wow" (nine burning engines cut open) arrives at 0:11. |
+| 2 | Retention | 7 | A cut every ~0.65 s keeps it moving, but 0:39–0:49 (cooling channel) is ten seconds of near-identical flat slabs, and 1:54–2:07 (empty space) is one blue cloud. |
+| 3 | Clarity | 8 | Every chapter has a title, a fact and a WHY line; the jump from "cooling channel" to "copper grains" needs the copper block (fixed) to read as "we are now inside the metal". |
+| 4 | Visual quality | 6 | Engines, chamber, grain map and crystal look good. Glass faces, glows and steam edges carry visible sample grain at 8 spp (the denoiser does not clean alpha). The hot gas at the wall levels is a flat yellow sheet. |
+| 5 | Motion design | 8 | Clean knife cuts, halves fly off, cross-fades between levels; no pops. |
+| 6 | Typography | 8 | Counter, size and ladder readable; the left panel text is small at phone size. |
+| 7 | Sound | 3 | User: "haal die ruis weg". The engine bed (brown noise + hiss + crackle) and the noise-burst whoosh on every cut were heard as noise; a replacement "clean low rumble" was also rejected. Now: music + a clean tone and thump per cut only. |
+| 8 | Story | 8 | Rocket → engine → wall → metal → atom → quark is a real journey; the fire-to-copper turn (the fuel cools the wall) is the twist. |
+| 9 | Accuracy | 9 | Stylised generic rocket (no brand); public specs, NASA reports, ASM Handbook, NIST, CODATA. |
+| 10 | Packaging | 8 | Thumbnail 1 (nine engines cut open with flames) is strong; the title is a proven format. |
+
+**Top 5 problems (by impact on views):**
+1. **Noise in the sound** (user feedback, twice). Root cause: I built "ambience" from random noise (brown noise roar,
+   hiss, crackle, white-noise whoosh) because the rule said every visible event needs a sound. Fix: no
+   noise-generated sound at all; event sounds are clean tones or clean samples, and no continuous beds or rumbles.
+2. **Weak frame 0.** Root cause: the box-cut format frames the whole bounding box, and a 70 m rocket is a thin needle
+   in a cube. Fix: pick heroes that fill a cube (or start the film on a close-up of the most dramatic part and pull
+   back) and check frame 0 at 180 × 320 before the full render.
+3. **Empty boxes at cuts 48–51.** Root cause: a clipped mesh only shows surfaces inside the box; when the box sits
+   wholly inside one solid there is nothing to show. Found only on the full render (48 frames redone). Fix: for
+   every chain box, test in the pose script whether any surface crosses it; fill or move the target if not.
+4. **Grain in glass, glows and steam.** Root cause: Cycles' denoiser cleans colour, not alpha; low-alpha layers keep
+   8-spp noise. Fix: denoise alpha in post (or render those layers at higher spp) and check a 2× crop of a glow
+   frame before the full render.
+5. **Flat yellow hot gas at small scales.** Root cause: the flame noise is sized in metres, so in a 1 cm box it is
+   one flat colour that clips to yellow. Fix: emissive textures get detail at every level's scale (a second noise
+   tied to the box size) and a saturated orange rim.
+
+**What worked and must be kept:** the per-cut culled collections (fast mesh levels), the EBSD grain map as the
+bridge from machine to material, and one WHY line per chapter.
+
 # Note: "Why Is the Ocean Salty?" voice redone
 
 User feedback: the voice was bad (rubberband-slowed). Re-voiced with the round-windows recipe (Chatterbox, michael
