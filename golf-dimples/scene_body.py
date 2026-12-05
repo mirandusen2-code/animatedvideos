@@ -538,19 +538,19 @@ FLOW_B = Flow("FB", (stream2_m, dash2_m, swirl2_m, wake2_m, arrow2_m), Z0S)
 NBLP = 700
 _gb = np.random.default_rng(44)
 BL_TH0 = _gb.uniform(0, 1, NBLP)
-BL_Y = _gb.uniform(-0.55, 0.45, NBLP)
-BL_H = _gb.uniform(0.008, 0.05, NBLP)
-BL_E = _gb.uniform(0.006, 0.016, NBLP)
+BL_Y = _gb.uniform(-0.12, 0.12, NBLP)          # a slice around the silhouette seen in the macro
+BL_H = _gb.uniform(0.004, 0.03, NBLP)
+BL_E = _gb.uniform(0.004, 0.010, NBLP)
 BL_W = _gb.uniform(9, 16, NBLP) * _gb.choice([-1, 1], NBLP)
 BL_PH = _gb.uniform(0, 6.28, NBLP)
-BL_S = _gb.uniform(0.006, 0.011, NBLP)
+BL_S = _gb.uniform(0.003, 0.006, NBLP)
 _bdv, _bdf = ico_vf(1)
 BLP = Dyn("BLayer", np.zeros((NBLP * len(_bdv), 3)), [[k * len(_bdv) + a for a in fc] for k in range(NBLP) for fc in _bdf],
           bl_m, sets=("lab",))
 
 
 def pose_bl(t, alpha):
-    th0, th1 = math.radians(35), math.radians(140)
+    th0, th1 = math.radians(55), math.radians(125)
     u = (BL_TH0 + 0.16 * t) % 1.0
     th = th0 + (th1 - th0) * u
     rho = np.sqrt(np.maximum(0.0, 1 - BL_Y ** 2))
@@ -674,6 +674,7 @@ def pose_lab(t):
         show(FLOW_A, LO, sep, ww, max(dg, 0.4), 1.0, 1.0, a_w, a_ar)
     elif i == T.S_DIMPLE:
         show(FLOW_A, LO, sep, ww, drag, 0.8, 0.0, 0.0, 0.0)
+        FLOW_A.dash.o.hide_render = True            # the dash markers read as big hexagons this close
         BLP.o.hide_render = False
         pose_bl(t, T.clamp((t - t0 - 0.1) / 0.3))
     elif i == T.S_CLING:
@@ -712,6 +713,7 @@ r.resolution_x, r.resolution_y = RES
 r.resolution_percentage = 100
 r.image_settings.file_format = "PNG"
 r.use_motion_blur = False
+r.use_persistent_data = True
 c = scene.cycles
 c.device = "CPU"
 c.use_adaptive_sampling = True

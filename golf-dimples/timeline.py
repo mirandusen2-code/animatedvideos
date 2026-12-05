@@ -152,9 +152,10 @@ def face_x(tau):
 
 def cam_hit(tc):
     """Low camera ahead of the tee, beside the target line, looking back at the strike; linear in tc."""
-    loc = (1.55 + 0.32 * tc, -0.62 - 0.05 * tc, 0.26 + 0.03 * tc)
-    tgt = (0.05 + 0.10 * tc, 0.0, 0.15 + 0.02 * tc)
-    return loc, tgt, 30.0
+    b = ball_pos(SLOW * tc)                                  # follow the ball so it stays big after it leaves the face
+    loc = (b[0] + 0.50, -0.40 - 0.03 * max(tc, 0.0), b[2] + 0.04)
+    tgt = (b[0] - 0.02, 0.0, b[2] + 0.01)
+    return loc, tgt, 55.0
 
 
 # ---------------------------------------------------------------- flights on the course (tracer view)
@@ -265,8 +266,10 @@ def lab_cam(t):
         a = lerpv((1.2, -10.5, 0.8), (1.6, -9.6, 0.4), u) if i == S_SMOOTH else lerpv((1.8, -9.6, 0.2), (2.0, -9.0, 0.0), u)
         return tuple(o + np.array(a)), tuple(o + np.array([1.4, 0.0, 0.0])), 24.0
     if i == S_DIMPLE:
-        a = lerpv((-0.15, -1.45, 1.55), (0.25, -1.25, 1.45), u)
-        return tuple(o + np.array(a)), tuple(o + np.array([0.25, 0.0, 0.98])), 30.0
+        # profile view along the top of the ball: the dimples show as scallops on the silhouette,
+        # the churning layer as a thin bright band just above it, dark grid behind
+        a = lerpv((-0.05, -2.3, 1.08), (0.15, -2.1, 1.06), u)
+        return tuple(o + np.array(a)), tuple(o + np.array([0.05, 0.0, 0.93])), 32.0
     if i == S_CLING:
         a = lerpv((1.4, -9.8, 0.6), (1.6, -9.4, 0.2), u)
         return tuple(o + np.array(a)), tuple(o + np.array([1.4, 0.0, 0.0])), 24.0
